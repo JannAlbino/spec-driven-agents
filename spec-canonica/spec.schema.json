@@ -1,0 +1,1373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://involvia.mx/schemas/spec/v1.1/spec.schema.json",
+  "title": "Spec canónica Involve",
+  "description": "Contrato único de negocio del que FE y BE derivan su trabajo (v1.1, incorpora la respuesta de BE). La integridad entre IDs y las reglas entre secciones las valida el Validador, no este schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "meta",
+    "producto",
+    "glosario",
+    "actores",
+    "entidades",
+    "reglas",
+    "flujos",
+    "calidad",
+    "dinero",
+    "referencias",
+    "supuestos",
+    "preguntasAbiertas",
+    "decisiones"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proyecto",
+        "version",
+        "estado",
+        "responsable",
+        "fecha"
+      ],
+      "properties": {
+        "proyecto": {
+          "$ref": "#/$defs/texto"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estado": {
+          "enum": [
+            "borrador",
+            "en-revision",
+            "aprobada"
+          ]
+        },
+        "responsable": {
+          "$ref": "#/$defs/texto",
+          "description": "Responsable de negocio"
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date"
+        },
+        "aprobacion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aprobadoPor",
+            "fecha"
+          ],
+          "properties": {
+            "aprobadoPor": {
+              "$ref": "#/$defs/texto",
+              "description": "PO que da el visto bueno"
+            },
+            "fecha": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "rondasConPO": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Tope de tres rondas de preguntas; lo que siga abierto va a junta de cierre y el PO decide qué entra"
+        }
+      },
+      "if": {
+        "properties": {
+          "estado": {
+            "const": "aprobada"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "aprobacion"
+        ]
+      }
+    },
+    "producto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "problema",
+        "paraQuien",
+        "resultadoEsperado",
+        "incluye",
+        "noIncluye"
+      ],
+      "properties": {
+        "problema": {
+          "$ref": "#/$defs/contenido"
+        },
+        "paraQuien": {
+          "$ref": "#/$defs/contenido"
+        },
+        "resultadoEsperado": {
+          "$ref": "#/$defs/contenido"
+        },
+        "incluye": {
+          "$ref": "#/$defs/listaOPendiente"
+        },
+        "noIncluye": {
+          "$ref": "#/$defs/listaOPendiente"
+        }
+      }
+    },
+    "glosario": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "termino",
+          "definicion"
+        ],
+        "properties": {
+          "termino": {
+            "$ref": "#/$defs/texto"
+          },
+          "definicion": {
+            "$ref": "#/$defs/texto"
+          },
+          "evitar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/texto"
+            },
+            "description": "Sinónimos que no se usan"
+          }
+        }
+      }
+    },
+    "actores": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nombre",
+          "puede",
+          "noPuede",
+          "alcance"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/idActor"
+          },
+          "nombre": {
+            "$ref": "#/$defs/texto"
+          },
+          "puede": {
+            "$ref": "#/$defs/listaOPendiente"
+          },
+          "noPuede": {
+            "$ref": "#/$defs/listaOPendiente"
+          },
+          "alcance": {
+            "$ref": "#/$defs/contenido",
+            "description": "Qué datos ve según empresa, área o equipo (tenant)"
+          }
+        }
+      }
+    },
+    "entidades": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entidad"
+      }
+    },
+    "reglas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "descripcion",
+          "aplicaA",
+          "siNoSeCumple"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/idRegla"
+          },
+          "descripcion": {
+            "$ref": "#/$defs/texto"
+          },
+          "aplicaA": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/idEntidadOFlujo"
+            }
+          },
+          "siNoSeCumple": {
+            "$ref": "#/$defs/contenido"
+          }
+        }
+      }
+    },
+    "flujos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/flujo"
+      }
+    },
+    "calidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tiempoRespuesta",
+        "volumen",
+        "disponibilidad"
+      ],
+      "properties": {
+        "tiempoRespuesta": {
+          "$ref": "#/$defs/contenido"
+        },
+        "volumen": {
+          "$ref": "#/$defs/contenido"
+        },
+        "disponibilidad": {
+          "$ref": "#/$defs/contenido"
+        },
+        "accesibilidad": {
+          "$ref": "#/$defs/contenido"
+        },
+        "navegadores": {
+          "$ref": "#/$defs/contenido"
+        }
+      }
+    },
+    "dinero": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pendiente"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "moneda",
+            "redondeo",
+            "impuestos"
+          ],
+          "properties": {
+            "moneda": {
+              "$ref": "#/$defs/texto"
+            },
+            "redondeo": {
+              "$ref": "#/$defs/texto"
+            },
+            "impuestos": {
+              "$ref": "#/$defs/contenido"
+            }
+          }
+        }
+      ]
+    },
+    "referencias": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "recurso",
+          "queTomar",
+          "relacionadaCon"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/idReferencia"
+          },
+          "recurso": {
+            "$ref": "#/$defs/texto",
+            "description": "Ruta de archivo en referencias/ o URL"
+          },
+          "queTomar": {
+            "$ref": "#/$defs/texto"
+          },
+          "relacionadaCon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/idCualquiera"
+            }
+          }
+        }
+      }
+    },
+    "supuestos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "descripcion",
+          "relacionadoCon"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S\\d{2,}$"
+          },
+          "descripcion": {
+            "$ref": "#/$defs/texto"
+          },
+          "relacionadoCon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/idCualquiera"
+            }
+          },
+          "aceptadoPor": {
+            "$ref": "#/$defs/texto"
+          }
+        }
+      }
+    },
+    "preguntasAbiertas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "pregunta",
+          "responsable",
+          "relacionadoCon"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^P\\d{2,}$"
+          },
+          "hallazgo": {
+            "type": "string",
+            "pattern": "^H\\d{2,}$",
+            "description": "Hallazgo del Revisor que originó la pregunta"
+          },
+          "pregunta": {
+            "$ref": "#/$defs/texto"
+          },
+          "responsable": {
+            "$ref": "#/$defs/texto"
+          },
+          "relacionadoCon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/idCualquiera"
+            }
+          }
+        }
+      }
+    },
+    "decisiones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "decision",
+          "decidioPor",
+          "fecha",
+          "relacionadoCon",
+          "firmeza"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D\\d{2,}$"
+          },
+          "origen": {
+            "type": "string",
+            "pattern": "^(H|P)\\d{2,}$",
+            "description": "Hallazgo o pregunta que resolvió"
+          },
+          "decision": {
+            "$ref": "#/$defs/texto"
+          },
+          "decidioPor": {
+            "$ref": "#/$defs/texto"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "relacionadoCon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/idCualquiera"
+            }
+          },
+          "firmeza": {
+            "enum": [
+              "firme",
+              "provisional"
+            ]
+          },
+          "mientrasTanto": {
+            "$ref": "#/$defs/texto",
+            "description": "Qué se construye mientras se confirma"
+          },
+          "reemplaza": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/idCualquiera"
+            },
+            "description": "Regla o decisión anterior que reemplaza"
+          }
+        },
+        "if": {
+          "properties": {
+            "firmeza": {
+              "const": "provisional"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "mientrasTanto"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "meta": {
+            "properties": {
+              "estado": {
+                "const": "aprobada"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "preguntasAbiertas": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "texto": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pendiente": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estado"
+          ],
+          "properties": {
+            "estado": {
+              "const": "no-aplica"
+            },
+            "motivo": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estado",
+            "responsable",
+            "fecha"
+          ],
+          "properties": {
+            "estado": {
+              "const": "por-definir"
+            },
+            "responsable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fecha": {
+              "type": "string",
+              "format": "date",
+              "description": "Fecha comprometida para definirlo"
+            }
+          }
+        }
+      ]
+    },
+    "contenido": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/texto"
+        },
+        {
+          "$ref": "#/$defs/pendiente"
+        }
+      ]
+    },
+    "listaOPendiente": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/texto"
+          }
+        },
+        {
+          "$ref": "#/$defs/pendiente"
+        }
+      ]
+    },
+    "idActor": {
+      "type": "string",
+      "pattern": "^A\\d{2,}$"
+    },
+    "idEntidad": {
+      "type": "string",
+      "pattern": "^E\\d{2,}$"
+    },
+    "idRegla": {
+      "type": "string",
+      "pattern": "^R\\d{2,}$"
+    },
+    "idFlujo": {
+      "type": "string",
+      "pattern": "^F\\d{2,}$"
+    },
+    "idReferencia": {
+      "type": "string",
+      "pattern": "^REF\\d{2,}$"
+    },
+    "idEntidadOFlujo": {
+      "type": "string",
+      "pattern": "^(E|F)\\d{2,}$"
+    },
+    "idCualquiera": {
+      "type": "string",
+      "pattern": "^((A|E|R|F|REF|S|P|D|H)\\d{2,}|F\\d{2,}-(CA|CE)\\d+)$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "entidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "descripcion",
+        "campos",
+        "estados",
+        "transiciones",
+        "relaciones",
+        "prohibidas",
+        "unicidad",
+        "volumenEsperado",
+        "retencion",
+        "auditoria",
+        "datosSensibles"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idEntidad"
+        },
+        "nombre": {
+          "$ref": "#/$defs/texto"
+        },
+        "descripcion": {
+          "$ref": "#/$defs/texto"
+        },
+        "campos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "clave",
+              "nombre",
+              "tipo",
+              "obligatorio"
+            ],
+            "properties": {
+              "clave": {
+                "$ref": "#/$defs/slug",
+                "description": "Identificador estable del campo dentro de la entidad"
+              },
+              "nombre": {
+                "$ref": "#/$defs/texto"
+              },
+              "tipo": {
+                "enum": [
+                  "texto",
+                  "numero",
+                  "fecha",
+                  "fecha-hora",
+                  "lista",
+                  "archivo",
+                  "si-no",
+                  "referencia"
+                ]
+              },
+              "obligatorio": {
+                "enum": [
+                  "si",
+                  "no",
+                  "condicional"
+                ]
+              },
+              "condicion": {
+                "$ref": "#/$defs/texto",
+                "description": "Requerida cuando obligatorio = condicional"
+              },
+              "valores": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/texto"
+                },
+                "description": "Requerida cuando tipo = lista"
+              },
+              "referenciaA": {
+                "$ref": "#/$defs/idEntidad",
+                "description": "Requerida cuando tipo = referencia"
+              },
+              "ejemplo": {
+                "type": "string"
+              },
+              "unico": {
+                "type": "boolean",
+                "description": "El valor no puede repetirse"
+              },
+              "limites": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "description": "Límites con número: FE y BE validan con los mismos valores",
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "longitudMin": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "longitudMax": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "decimales": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "formato": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tamanoMaxMB": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "tiposArchivo": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "zonaHoraria": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fechaMin": {
+                    "type": "string"
+                  },
+                  "fechaMax": {
+                    "type": "string"
+                  }
+                }
+              },
+              "sensible": {
+                "type": "boolean",
+                "description": "Dato personal o sensible"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "obligatorio": {
+                      "const": "condicional"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "condicion"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "tipo": {
+                      "const": "lista"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "valores"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "tipo": {
+                      "const": "referencia"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "referenciaA"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "estados": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "clave",
+                  "nombre"
+                ],
+                "properties": {
+                  "clave": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "nombre": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "inicial": {
+                    "type": "boolean"
+                  },
+                  "final": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/pendiente"
+            }
+          ]
+        },
+        "transiciones": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "desde",
+                  "hacia",
+                  "actores",
+                  "efectos"
+                ],
+                "properties": {
+                  "desde": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/slug"
+                      },
+                      {
+                        "const": "*nuevo*"
+                      }
+                    ]
+                  },
+                  "hacia": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "actores": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/idActorOSistema"
+                    }
+                  },
+                  "condicion": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "efectos": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "properties": {
+                          "enCurso": {
+                            "$ref": "#/$defs/contenido",
+                            "description": "Qué pasa con lo que está en curso"
+                          },
+                          "avisos": {
+                            "$ref": "#/$defs/contenido"
+                          },
+                          "registro": {
+                            "$ref": "#/$defs/contenido",
+                            "description": "Qué queda registrado"
+                          }
+                        }
+                      },
+                      {
+                        "$ref": "#/$defs/pendiente"
+                      }
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "actores": {
+                          "contains": {
+                            "const": "*tiempo*"
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "condicion"
+                      ],
+                      "properties": {
+                        "condicion": {
+                          "description": "Plazo del vencimiento"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "$ref": "#/$defs/pendiente"
+            }
+          ]
+        },
+        "relaciones": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "entidad",
+                  "tipo"
+                ],
+                "properties": {
+                  "entidad": {
+                    "$ref": "#/$defs/idEntidad"
+                  },
+                  "tipo": {
+                    "enum": [
+                      "pertenece-a",
+                      "tiene-muchos",
+                      "referencia"
+                    ]
+                  },
+                  "descripcion": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/pendiente"
+            }
+          ]
+        },
+        "volumenEsperado": {
+          "$ref": "#/$defs/contenido"
+        },
+        "retencion": {
+          "$ref": "#/$defs/contenido",
+          "description": "Cuánto se conserva y si se puede borrar"
+        },
+        "auditoria": {
+          "$ref": "#/$defs/contenido",
+          "description": "Si se requiere saber quién cambió qué y cuándo"
+        },
+        "prohibidas": {
+          "description": "Cambios de estado prohibidos de forma explícita",
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "desde",
+                  "hacia",
+                  "motivo"
+                ],
+                "properties": {
+                  "desde": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "hacia": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "motivo": {
+                    "$ref": "#/$defs/texto"
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/pendiente"
+            }
+          ]
+        },
+        "unicidad": {
+          "$ref": "#/$defs/listaOPendiente",
+          "description": "Datos que no se pueden repetir (claves de campo) y en qué alcance"
+        },
+        "datosSensibles": {
+          "$ref": "#/$defs/contenido",
+          "description": "Qué datos son personales o sensibles y quién puede verlos"
+        }
+      }
+    },
+    "flujo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "actorPrincipal",
+        "otrosActores",
+        "disparador",
+        "entidades",
+        "reglas",
+        "pasos",
+        "alternos",
+        "casosEspeciales",
+        "cierre",
+        "criteriosAceptacion",
+        "integraciones",
+        "programado"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idFlujo"
+        },
+        "nombre": {
+          "$ref": "#/$defs/texto"
+        },
+        "actorPrincipal": {
+          "$ref": "#/$defs/idActor"
+        },
+        "otrosActores": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idActor"
+          }
+        },
+        "disparador": {
+          "$ref": "#/$defs/texto"
+        },
+        "entidades": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entidad"
+            ],
+            "properties": {
+              "entidad": {
+                "$ref": "#/$defs/idEntidad"
+              },
+              "transiciones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "desde",
+                    "hacia"
+                  ],
+                  "properties": {
+                    "desde": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/slug"
+                        },
+                        {
+                          "const": "*nuevo*"
+                        }
+                      ]
+                    },
+                    "hacia": {
+                      "$ref": "#/$defs/slug"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reglas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idRegla"
+          }
+        },
+        "pasos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "descripcion"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "descripcion": {
+                "$ref": "#/$defs/texto"
+              },
+              "actor": {
+                "$ref": "#/$defs/idActorOSistema",
+                "description": "Solo si es distinto del actor principal"
+              }
+            }
+          }
+        },
+        "alternos": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "desdePaso",
+                  "descripcion"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^\\d+[a-z]$",
+                    "description": "Ej. 3a"
+                  },
+                  "desdePaso": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "descripcion": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "transicion": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "entidad",
+                      "hacia"
+                    ],
+                    "properties": {
+                      "entidad": {
+                        "$ref": "#/$defs/idEntidad"
+                      },
+                      "hacia": {
+                        "$ref": "#/$defs/slug"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/pendiente"
+            }
+          ]
+        },
+        "casosEspeciales": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sinRegistros",
+            "invalido",
+            "yaAtendido",
+            "sinPermiso",
+            "limites",
+            "repeticion",
+            "accesoAjeno",
+            "sistemaExterno",
+            "todoONada",
+            "sinUsuario",
+            "otros"
+          ],
+          "description": "Cada caso puede ser 'no aplica'. limites: fuera de mínimo o máximo; repeticion: doble envío o reintento; accesoAjeno: lo de otra empresa o persona; sistemaExterno: un sistema externo no responde; todoONada: operación de varios pasos que falla a medias; sinUsuario: el proceso corre automático",
+          "properties": {
+            "sinRegistros": {
+              "$ref": "#/$defs/caso"
+            },
+            "invalido": {
+              "$ref": "#/$defs/caso"
+            },
+            "yaAtendido": {
+              "$ref": "#/$defs/caso"
+            },
+            "sinPermiso": {
+              "$ref": "#/$defs/caso"
+            },
+            "limites": {
+              "$ref": "#/$defs/caso"
+            },
+            "repeticion": {
+              "$ref": "#/$defs/caso"
+            },
+            "accesoAjeno": {
+              "$ref": "#/$defs/caso"
+            },
+            "sistemaExterno": {
+              "$ref": "#/$defs/caso"
+            },
+            "todoONada": {
+              "$ref": "#/$defs/caso"
+            },
+            "sinUsuario": {
+              "$ref": "#/$defs/caso"
+            },
+            "otros": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/caso"
+              }
+            }
+          }
+        },
+        "cierre": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actorPrincipal",
+            "otrosActores",
+            "notificaciones"
+          ],
+          "properties": {
+            "actorPrincipal": {
+              "$ref": "#/$defs/contenido"
+            },
+            "otrosActores": {
+              "$ref": "#/$defs/contenido"
+            },
+            "notificaciones": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "destinatario",
+                      "medios",
+                      "motivo"
+                    ],
+                    "properties": {
+                      "destinatario": {
+                        "$ref": "#/$defs/idActor"
+                      },
+                      "medios": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "enum": [
+                            "correo",
+                            "app",
+                            "otro"
+                          ]
+                        }
+                      },
+                      "motivo": {
+                        "$ref": "#/$defs/texto"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/pendiente"
+                }
+              ]
+            }
+          }
+        },
+        "integraciones": {
+          "$ref": "#/$defs/contenido",
+          "description": "Datos que vienen o van a otro sistema"
+        },
+        "programado": {
+          "$ref": "#/$defs/contenido",
+          "description": "Algo que ocurre solo por fecha o tiempo"
+        },
+        "criteriosAceptacion": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "dado",
+                  "cuando",
+                  "entonces"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/idCriterio"
+                  },
+                  "dado": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "cuando": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "entonces": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "validadoPor": {
+                    "$ref": "#/$defs/texto"
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/pendiente"
+            }
+          ]
+        }
+      }
+    },
+    "idActorOSistema": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/idActor"
+        },
+        {
+          "enum": [
+            "*tiempo*",
+            "*sistema*"
+          ]
+        }
+      ],
+      "description": "*tiempo* para vencimientos, *sistema* para procesos automáticos"
+    },
+    "idCriterio": {
+      "type": "string",
+      "pattern": "^F\\d{2,}-CA\\d+$"
+    },
+    "categoriaError": {
+      "enum": [
+        "ninguna",
+        "validacion",
+        "sin-permiso",
+        "no-existe",
+        "conflicto",
+        "regla-negocio",
+        "no-disponible"
+      ]
+    },
+    "caso": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pendiente"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "descripcion",
+            "categoria"
+          ],
+          "properties": {
+            "descripcion": {
+              "$ref": "#/$defs/texto",
+              "description": "Qué pasa"
+            },
+            "categoria": {
+              "$ref": "#/$defs/categoriaError"
+            },
+            "mensaje": {
+              "$ref": "#/$defs/texto",
+              "description": "Lo que ve el usuario"
+            }
+          },
+          "if": {
+            "properties": {
+              "categoria": {
+                "not": {
+                  "const": "ninguna"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mensaje"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

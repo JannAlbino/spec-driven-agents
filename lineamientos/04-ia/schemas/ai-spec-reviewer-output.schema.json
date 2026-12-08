@@ -1,0 +1,590 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifiesto",
+    "estado",
+    "comprobaciones",
+    "hallazgos",
+    "citas",
+    "clasificacion",
+    "limitaciones"
+  ],
+  "properties": {
+    "manifiesto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idEjecucion",
+        "proyecto",
+        "fecha",
+        "versionCatalogo",
+        "modo",
+        "revisor",
+        "alcance",
+        "fuentes",
+        "unidades"
+      ],
+      "properties": {
+        "idEjecucion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proyecto": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date"
+        },
+        "versionCatalogo": {
+          "const": "1.3"
+        },
+        "modo": {
+          "enum": [
+            "documental",
+            "retrospectivo",
+            "ciego",
+            "sintetico"
+          ]
+        },
+        "revisor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alcance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fuentes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "ruta",
+              "version",
+              "autoridad",
+              "estado"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ruta": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "autoridad": {
+                "type": "string",
+                "minLength": 1
+              },
+              "estado": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "unidades": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "tipo",
+              "comprobacionesPrevistas"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tipo": {
+                "enum": [
+                  "proyecto",
+                  "capacidad",
+                  "historia"
+                ]
+              },
+              "comprobacionesPrevistas": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "CIA-01",
+                    "CIA-02",
+                    "CIA-03",
+                    "CIA-04",
+                    "CIA-05",
+                    "CIA-06",
+                    "CIA-07",
+                    "CIA-08",
+                    "CIA-09",
+                    "CIA-10",
+                    "CIA-13",
+                    "CIA-14",
+                    "CIA-15",
+                    "CIA-16",
+                    "CIA-17",
+                    "CIA-18",
+                    "CIA-19",
+                    "CIA-20",
+                    "CIA-21",
+                    "CIA-22",
+                    "CIA-23",
+                    "CIA-24",
+                    "CIA-25",
+                    "CIA-26",
+                    "CIA-27",
+                    "CIA-28",
+                    "CIA-29",
+                    "CIA-30",
+                    "CIA-31",
+                    "CIA-32",
+                    "CIA-33",
+                    "CIA-34",
+                    "CIA-35",
+                    "CIA-36",
+                    "CIA-37",
+                    "CIA-38",
+                    "CIA-39",
+                    "CIA-40",
+                    "CIA-41",
+                    "CIA-42",
+                    "CIA-43",
+                    "CIA-44",
+                    "CIA-45",
+                    "CIA-46",
+                    "CIA-47",
+                    "CIA-48",
+                    "CIA-49",
+                    "CIA-50",
+                    "CIA-51",
+                    "CIA-52",
+                    "CIA-53",
+                    "CIA-54",
+                    "CIA-55",
+                    "CIA-56",
+                    "CIA-57",
+                    "CIA-58",
+                    "CIA-59",
+                    "CIA-60",
+                    "CIA-61",
+                    "CIA-62",
+                    "CIA-63",
+                    "CIA-64",
+                    "CIA-65",
+                    "CIA-66",
+                    "CIA-67",
+                    "CIA-68",
+                    "CIA-69",
+                    "CIA-70"
+                  ]
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "estado": {
+      "enum": [
+        "completa",
+        "parcial",
+        "noEvaluable"
+      ]
+    },
+    "comprobaciones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unidad",
+          "id",
+          "resultado",
+          "evidencia",
+          "fuentes",
+          "hallazgos",
+          "disposicion",
+          "justificacion"
+        ],
+        "properties": {
+          "unidad": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "enum": [
+              "CIA-01",
+              "CIA-02",
+              "CIA-03",
+              "CIA-04",
+              "CIA-05",
+              "CIA-06",
+              "CIA-07",
+              "CIA-08",
+              "CIA-09",
+              "CIA-10",
+              "CIA-13",
+              "CIA-14",
+              "CIA-15",
+              "CIA-16",
+              "CIA-17",
+              "CIA-18",
+              "CIA-19",
+              "CIA-20",
+              "CIA-21",
+              "CIA-22",
+              "CIA-23",
+              "CIA-24",
+              "CIA-25",
+              "CIA-26",
+              "CIA-27",
+              "CIA-28",
+              "CIA-29",
+              "CIA-30",
+              "CIA-31",
+              "CIA-32",
+              "CIA-33",
+              "CIA-34",
+              "CIA-35",
+              "CIA-36",
+              "CIA-37",
+              "CIA-38",
+              "CIA-39",
+              "CIA-40",
+              "CIA-41",
+              "CIA-42",
+              "CIA-43",
+              "CIA-44",
+              "CIA-45",
+              "CIA-46",
+              "CIA-47",
+              "CIA-48",
+              "CIA-49",
+              "CIA-50",
+              "CIA-51",
+              "CIA-52",
+              "CIA-53",
+              "CIA-54",
+              "CIA-55",
+              "CIA-56",
+              "CIA-57",
+              "CIA-58",
+              "CIA-59",
+              "CIA-60",
+              "CIA-61",
+              "CIA-62",
+              "CIA-63",
+              "CIA-64",
+              "CIA-65",
+              "CIA-66",
+              "CIA-67",
+              "CIA-68",
+              "CIA-69",
+              "CIA-70"
+            ]
+          },
+          "resultado": {
+            "enum": [
+              "Cumple",
+              "Falla",
+              "Parcial",
+              "No aplica",
+              "No evaluable"
+            ]
+          },
+          "evidencia": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fuentes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "hallazgos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "disposicion": {
+            "enum": [
+              "sinHallazgo",
+              "hallazgo",
+              "cita",
+              "diferidoDiseno",
+              "clasificacion",
+              "limitacion"
+            ]
+          },
+          "justificacion": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "hallazgos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      },
+      "minItems": 0
+    },
+    "citas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "especialista",
+          "ubicacion",
+          "evidencia",
+          "tema"
+        ],
+        "properties": {
+          "especialista": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ubicacion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidencia": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional internal citation tracking ID; not a deduplication key."
+          },
+          "hallazgoRelacionado": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional reference to an existing external specialist finding; proposed wrapper field, not a new judge-approved requirement (e.g. H-FE-04)."
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "clasificacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estado",
+        "referenciaEvaluacion",
+        "justificacion"
+      ],
+      "properties": {
+        "estado": {
+          "enum": [
+            "pendiente",
+            "bloqueado",
+            "candidato",
+            "aprobado"
+          ]
+        },
+        "referenciaEvaluacion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "justificacion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "limitaciones": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:involve-sdd-ai:ai-spec-reviewer-output:1.3",
+  "title": "Proposed AI specialist output DCA-170 v1.3",
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "especialista",
+        "comprobacion",
+        "severidad",
+        "ubicacion",
+        "evidencia",
+        "pregunta"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^H-IA-[0-9]{2,}$"
+        },
+        "especialista": {
+          "const": "IA"
+        },
+        "comprobacion": {
+          "enum": [
+            "CIA-01",
+            "CIA-02",
+            "CIA-03",
+            "CIA-04",
+            "CIA-05",
+            "CIA-06",
+            "CIA-07",
+            "CIA-08",
+            "CIA-09",
+            "CIA-10",
+            "CIA-13",
+            "CIA-14",
+            "CIA-15",
+            "CIA-16",
+            "CIA-17",
+            "CIA-18",
+            "CIA-19",
+            "CIA-20",
+            "CIA-21",
+            "CIA-22",
+            "CIA-23",
+            "CIA-24",
+            "CIA-25",
+            "CIA-26",
+            "CIA-27",
+            "CIA-28",
+            "CIA-29",
+            "CIA-30",
+            "CIA-31",
+            "CIA-32",
+            "CIA-33",
+            "CIA-34",
+            "CIA-35",
+            "CIA-36",
+            "CIA-37",
+            "CIA-38",
+            "CIA-39",
+            "CIA-40",
+            "CIA-41",
+            "CIA-42",
+            "CIA-43",
+            "CIA-44",
+            "CIA-45",
+            "CIA-46",
+            "CIA-47",
+            "CIA-48",
+            "CIA-49",
+            "CIA-50",
+            "CIA-51",
+            "CIA-52",
+            "CIA-53",
+            "CIA-54",
+            "CIA-55",
+            "CIA-56",
+            "CIA-57",
+            "CIA-58",
+            "CIA-59",
+            "CIA-60",
+            "CIA-61",
+            "CIA-62",
+            "CIA-63",
+            "CIA-64",
+            "CIA-65",
+            "CIA-66",
+            "CIA-67",
+            "CIA-68",
+            "CIA-69",
+            "CIA-70"
+          ]
+        },
+        "severidad": {
+          "enum": [
+            "Bloqueante",
+            "Importante",
+            "Menor"
+          ]
+        },
+        "ubicacion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Actual canonical spec ID or section/path if no ID; for TAMA preserve original IDs and section. Do not fabricate mappings."
+        },
+        "evidencia": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pregunta": {
+          "type": "string",
+          "minLength": 1
+        },
+        "propuesta_tecnica": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional specialist longitudinal tracking ID, accepted by judge 2026-12-07; not used for deduplication."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "estado": {
+            "enum": [
+              "parcial",
+              "noEvaluable"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "limitaciones": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "description": "Proposed AI specialist output envelope, integration v1.3.1; not the canonical Product Spec or an approved judge contract. Common finding fields preserved."
+}

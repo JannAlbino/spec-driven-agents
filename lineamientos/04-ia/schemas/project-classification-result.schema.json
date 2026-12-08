@@ -1,0 +1,572 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "idEvaluacion",
+    "proyecto",
+    "fecha",
+    "versionCuestionario",
+    "fuentes",
+    "respuestas",
+    "requisitos",
+    "perfiles",
+    "dimensiones",
+    "estado",
+    "regla",
+    "justificacion",
+    "pendientes",
+    "politicas",
+    "excepciones",
+    "restriccionPerfil",
+    "preferenciaRatificada",
+    "prohibicionConfirmada",
+    "conflictoVinculante",
+    "excepcionMaterialPendiente"
+  ],
+  "properties": {
+    "idEvaluacion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proyecto": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fecha": {
+      "type": "string",
+      "format": "date"
+    },
+    "versionCuestionario": {
+      "const": "1.3"
+    },
+    "fuentes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ruta",
+          "version",
+          "autoridad",
+          "estado"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ruta": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "autoridad": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estado": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "respuestas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "respuesta",
+          "estado",
+          "fuente",
+          "responsable",
+          "material",
+          "justificacion"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "Q-V01",
+              "Q-V02",
+              "Q-V03",
+              "Q-F01",
+              "Q-F02",
+              "Q-B01",
+              "Q-B02",
+              "Q-S01",
+              "Q-S02",
+              "Q-P01",
+              "Q-P02",
+              "Q-I01",
+              "Q-I02",
+              "Q-D01",
+              "Q-D02",
+              "Q-O01",
+              "Q-O02",
+              "Q-L01",
+              "Q-A01",
+              "Q-A02",
+              "Q-A03",
+              "Q-G01"
+            ]
+          },
+          "respuesta": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estado": {
+            "enum": [
+              "confirmado",
+              "propuesto",
+              "pendiente",
+              "noAplica"
+            ]
+          },
+          "fuente": {
+            "type": "string",
+            "minLength": 1
+          },
+          "responsable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "material": {
+            "type": "boolean"
+          },
+          "justificacion": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 22
+    },
+    "requisitos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "descripcion",
+          "fuente",
+          "obligatorio",
+          "criterio"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descripcion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fuente": {
+            "type": "string",
+            "minLength": 1
+          },
+          "obligatorio": {
+            "type": "boolean"
+          },
+          "criterio": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "perfiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "perfil",
+          "version",
+          "estadoPerfil",
+          "evaluaciones"
+        ],
+        "properties": {
+          "perfil": {
+            "enum": [
+              "line-0",
+              "platform"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estadoPerfil": {
+            "enum": [
+              "aprobado",
+              "propuesto",
+              "desconocido"
+            ]
+          },
+          "evaluaciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "requisito",
+                "estado",
+                "evidencia"
+              ],
+              "properties": {
+                "requisito": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "estado": {
+                  "enum": [
+                    "satisface",
+                    "noSatisface",
+                    "desconocido"
+                  ]
+                },
+                "evidencia": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minItems": 0
+          }
+        }
+      },
+      "minItems": 2
+    },
+    "dimensiones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension",
+          "valor",
+          "estado",
+          "fuente",
+          "autoridad"
+        ],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "datos",
+              "seguridad",
+              "regulacion",
+              "riesgoIA",
+              "criticidad",
+              "despliegue"
+            ]
+          },
+          "valor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estado": {
+            "enum": [
+              "confirmado",
+              "propuesto",
+              "pendiente",
+              "noAplica"
+            ]
+          },
+          "fuente": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autoridad": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 6
+    },
+    "estado": {
+      "enum": [
+        "pendiente",
+        "bloqueado",
+        "candidato",
+        "aprobado"
+      ]
+    },
+    "perfil": {
+      "enum": [
+        "line-0",
+        "platform"
+      ]
+    },
+    "regla": {
+      "enum": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07"
+      ]
+    },
+    "justificacion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pendientes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "politicas": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "excepciones": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "restriccionPerfil": {
+      "enum": [
+        "line-0",
+        "platform",
+        "ninguna"
+      ]
+    },
+    "preferenciaRatificada": {
+      "enum": [
+        "line-0",
+        "platform",
+        "ninguna"
+      ]
+    },
+    "evidenciaPreferencia": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prohibicionConfirmada": {
+      "type": "boolean"
+    },
+    "conflictoVinculante": {
+      "type": "boolean"
+    },
+    "excepcionMaterialPendiente": {
+      "type": "boolean"
+    },
+    "aprobacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "autoridad",
+        "fecha",
+        "evidencia"
+      ],
+      "properties": {
+        "autoridad": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date"
+        },
+        "evidencia": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidenciaRestriccion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidenciaProhibicion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidenciaConflicto": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidenciaExcepcion": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:involve-sdd-ai:project-classification-result:1.3",
+  "title": "Proposed independent classification contract",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "estado": {
+            "enum": [
+              "candidato",
+              "aprobado"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "perfil"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "estado": {
+            "const": "aprobado"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "aprobacion"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "estado": {
+            "enum": [
+              "pendiente",
+              "bloqueado"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "perfil"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "preferenciaRatificada": {
+            "enum": [
+              "line-0",
+              "platform"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidenciaPreferencia"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "restriccionPerfil": {
+            "enum": [
+              "line-0",
+              "platform"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidenciaRestriccion"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "prohibicionConfirmada": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidenciaProhibicion"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "conflictoVinculante": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidenciaConflicto"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "excepcionMaterialPendiente": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidenciaExcepcion"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "estado": {
+            "enum": [
+              "candidato",
+              "pendiente",
+              "bloqueado"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "aprobacion"
+          ]
+        }
+      }
+    }
+  ]
+}

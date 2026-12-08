@@ -1,0 +1,751 @@
+{
+  "schemaVersion": "1.1",
+  "meta": {
+    "proyecto": "Vacaciones",
+    "version": 3,
+    "estado": "borrador",
+    "responsable": "Responsable de negocio",
+    "fecha": "2026-12-04",
+    "rondasConPO": 1
+  },
+  "producto": {
+    "problema": "Las solicitudes de vacaciones se piden por correo y se pierden; no hay registro de quién aprobó.",
+    "paraQuien": "Colaboradores y sus jefes directos",
+    "resultadoEsperado": "El colaborador solicita, el jefe aprueba o rechaza y ambos ven el estado en todo momento.",
+    "incluye": [
+      "Solicitar",
+      "Aprobar",
+      "Rechazar",
+      "Cancelar",
+      "Consultar historial propio"
+    ],
+    "noIncluye": [
+      "Cálculo de saldo por antigüedad",
+      "Reportes para RH"
+    ]
+  },
+  "glosario": [
+    {
+      "termino": "Solicitud",
+      "definicion": "Petición de días de vacaciones de un colaborador",
+      "evitar": [
+        "ticket",
+        "petición"
+      ]
+    },
+    {
+      "termino": "Jefe directo",
+      "definicion": "Persona a la que reporta el colaborador y que aprueba sus solicitudes",
+      "evitar": [
+        "supervisor",
+        "líder"
+      ]
+    }
+  ],
+  "actores": [
+    {
+      "id": "A01",
+      "nombre": "Colaborador",
+      "puede": [
+        "Solicitar",
+        "Cancelar sus solicitudes enviadas",
+        "Ver su historial"
+      ],
+      "noPuede": [
+        "Ver solicitudes de otros"
+      ],
+      "alcance": "Solo sus propias solicitudes, dentro de su empresa"
+    },
+    {
+      "id": "A02",
+      "nombre": "Jefe directo",
+      "puede": [
+        "Aprobar o rechazar solicitudes de su equipo"
+      ],
+      "noPuede": [
+        "Editar fechas",
+        "Ver solicitudes de otros equipos"
+      ],
+      "alcance": "Solo su equipo directo"
+    }
+  ],
+  "entidades": [
+    {
+      "id": "E01",
+      "nombre": "Solicitud",
+      "descripcion": "Petición de días de vacaciones de un colaborador.",
+      "campos": [
+        {
+          "clave": "fecha-inicio",
+          "nombre": "Fecha de inicio",
+          "tipo": "fecha",
+          "obligatorio": "si",
+          "ejemplo": "2026-12-21",
+          "limites": {
+            "zonaHoraria": "America/Mexico_City",
+            "fechaMin": "hoy"
+          }
+        },
+        {
+          "clave": "fecha-fin",
+          "nombre": "Fecha de fin",
+          "tipo": "fecha",
+          "obligatorio": "si",
+          "ejemplo": "2026-12-31",
+          "limites": {
+            "zonaHoraria": "America/Mexico_City"
+          }
+        },
+        {
+          "clave": "comentario",
+          "nombre": "Comentario",
+          "tipo": "texto",
+          "obligatorio": "no",
+          "limites": {
+            "longitudMax": 500
+          }
+        },
+        {
+          "clave": "motivo-rechazo",
+          "nombre": "Motivo de rechazo",
+          "tipo": "texto",
+          "obligatorio": "condicional",
+          "condicion": "Solo al rechazar",
+          "limites": {
+            "longitudMin": 5,
+            "longitudMax": 500
+          }
+        }
+      ],
+      "estados": [
+        {
+          "clave": "enviada",
+          "nombre": "Enviada",
+          "inicial": true
+        },
+        {
+          "clave": "aprobada",
+          "nombre": "Aprobada",
+          "final": true
+        },
+        {
+          "clave": "rechazada",
+          "nombre": "Rechazada",
+          "final": true
+        },
+        {
+          "clave": "cancelada",
+          "nombre": "Cancelada",
+          "final": true
+        },
+        {
+          "clave": "vencida",
+          "nombre": "Vencida",
+          "final": true
+        }
+      ],
+      "transiciones": [
+        {
+          "desde": "*nuevo*",
+          "hacia": "enviada",
+          "actores": [
+            "A01"
+          ],
+          "efectos": {
+            "avisos": "Ver notificaciones del flujo",
+            "registro": "Quién hizo el cambio y cuándo"
+          }
+        },
+        {
+          "desde": "enviada",
+          "hacia": "aprobada",
+          "actores": [
+            "A02"
+          ],
+          "efectos": {
+            "avisos": "Ver notificaciones del flujo",
+            "registro": "Quién hizo el cambio y cuándo"
+          }
+        },
+        {
+          "desde": "enviada",
+          "hacia": "rechazada",
+          "actores": [
+            "A02"
+          ],
+          "condicion": "Requiere motivo de rechazo",
+          "efectos": {
+            "avisos": "Ver notificaciones del flujo",
+            "registro": "Quién hizo el cambio y cuándo"
+          }
+        },
+        {
+          "desde": "enviada",
+          "hacia": "cancelada",
+          "actores": [
+            "A01"
+          ],
+          "efectos": {
+            "avisos": "Ver notificaciones del flujo",
+            "registro": "Quién hizo el cambio y cuándo"
+          }
+        },
+        {
+          "desde": "enviada",
+          "hacia": "vencida",
+          "actores": [
+            "*tiempo*"
+          ],
+          "condicion": "Llega la fecha de inicio sin que el jefe responda",
+          "efectos": {
+            "enCurso": "La solicitud deja de aparecer en Pendientes",
+            "avisos": "Aviso al colaborador y al jefe",
+            "registro": "Vencida por tiempo"
+          }
+        }
+      ],
+      "relaciones": [
+        {
+          "entidad": "E02",
+          "tipo": "pertenece-a",
+          "descripcion": "Cada solicitud es de un colaborador"
+        }
+      ],
+      "auditoria": "Sí: quién creó, aprobó, rechazó o canceló, y cuándo",
+      "prohibidas": [
+        {
+          "desde": "aprobada",
+          "hacia": "cancelada",
+          "motivo": "Una vez aprobada solo RH puede revertirla (fuera de esta versión)"
+        },
+        {
+          "desde": "rechazada",
+          "hacia": "enviada",
+          "motivo": "Para volver a pedir se crea una solicitud nueva"
+        }
+      ],
+      "unicidad": [
+        "No puede haber dos solicitudes enviadas o aprobadas del mismo colaborador con fechas que se traslapen"
+      ],
+      "volumenEsperado": "Unas 300 solicitudes al mes",
+      "retencion": "5 años; no se borran, solo se cancelan",
+      "datosSensibles": {
+        "estado": "no-aplica"
+      }
+    },
+    {
+      "id": "E02",
+      "nombre": "Colaborador",
+      "descripcion": "Datos mínimos del colaborador que solicita.",
+      "campos": [
+        {
+          "clave": "nombre",
+          "nombre": "Nombre",
+          "tipo": "texto",
+          "obligatorio": "si"
+        },
+        {
+          "clave": "jefe",
+          "nombre": "Jefe directo",
+          "tipo": "referencia",
+          "obligatorio": "si",
+          "referenciaA": "E02"
+        }
+      ],
+      "estados": {
+        "estado": "no-aplica",
+        "motivo": "Se toma del catálogo de empleados existente"
+      },
+      "transiciones": {
+        "estado": "no-aplica"
+      },
+      "relaciones": [
+        {
+          "entidad": "E01",
+          "tipo": "tiene-muchos"
+        }
+      ],
+      "prohibidas": {
+        "estado": "no-aplica"
+      },
+      "unicidad": {
+        "estado": "no-aplica"
+      },
+      "volumenEsperado": {
+        "estado": "no-aplica"
+      },
+      "retencion": {
+        "estado": "no-aplica"
+      },
+      "auditoria": {
+        "estado": "no-aplica"
+      },
+      "datosSensibles": "El nombre solo lo ven el propio colaborador y su jefe"
+    }
+  ],
+  "reglas": [
+    {
+      "id": "R01",
+      "descripcion": "Máximo 10 días hábiles seguidos",
+      "aplicaA": [
+        "E01",
+        "F01"
+      ],
+      "siNoSeCumple": "No deja enviar y muestra el límite"
+    },
+    {
+      "id": "R02",
+      "descripcion": "La fecha de inicio no puede ser anterior a hoy",
+      "aplicaA": [
+        "E01",
+        "F01"
+      ],
+      "siNoSeCumple": "No deja enviar"
+    },
+    {
+      "id": "R03",
+      "descripcion": "Las fechas de una solicitud no pueden traslaparse con otra enviada o aprobada",
+      "aplicaA": [
+        "E01",
+        "F01"
+      ],
+      "siNoSeCumple": "No deja enviar e indica con cuál se traslapa"
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "nombre": "Solicitar vacaciones",
+      "actorPrincipal": "A01",
+      "otrosActores": [
+        "A02"
+      ],
+      "disparador": "Botón Nueva solicitud en Mis solicitudes",
+      "entidades": [
+        {
+          "entidad": "E01",
+          "transiciones": [
+            {
+              "desde": "*nuevo*",
+              "hacia": "enviada"
+            }
+          ]
+        }
+      ],
+      "reglas": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "pasos": [
+        {
+          "n": 1,
+          "descripcion": "Entra a Mis solicitudes y elige Nueva solicitud"
+        },
+        {
+          "n": 2,
+          "descripcion": "Captura fechas y comentario opcional"
+        },
+        {
+          "n": 3,
+          "descripcion": "Envía; regresa a Mis solicitudes con aviso de éxito"
+        }
+      ],
+      "alternos": [
+        {
+          "id": "3a",
+          "desdePaso": 3,
+          "descripcion": "Sale sin enviar; no se guarda nada (ver S01)"
+        }
+      ],
+      "casosEspeciales": {
+        "sinRegistros": {
+          "descripcion": "Mis solicitudes vacía",
+          "categoria": "ninguna",
+          "mensaje": "Aún no tienes solicitudes"
+        },
+        "invalido": {
+          "descripcion": "Fechas incompletas o fuera de R01, R02 o R03",
+          "categoria": "validacion",
+          "mensaje": "Revisa las fechas: [motivo]"
+        },
+        "yaAtendido": {
+          "estado": "no-aplica"
+        },
+        "sinPermiso": {
+          "estado": "no-aplica"
+        },
+        "limites": {
+          "descripcion": "Comentario de más de 500 caracteres",
+          "categoria": "validacion",
+          "mensaje": "El comentario puede tener hasta 500 caracteres"
+        },
+        "repeticion": {
+          "descripcion": "Doble clic en Enviar: se crea una sola solicitud",
+          "categoria": "ninguna"
+        },
+        "accesoAjeno": {
+          "estado": "no-aplica"
+        },
+        "sistemaExterno": {
+          "estado": "no-aplica"
+        },
+        "todoONada": {
+          "estado": "no-aplica"
+        },
+        "sinUsuario": {
+          "estado": "no-aplica"
+        },
+        "otros": []
+      },
+      "cierre": {
+        "actorPrincipal": "La solicitud aparece en su lista como Enviada",
+        "otrosActores": "A02 la ve en Pendientes",
+        "notificaciones": [
+          {
+            "destinatario": "A02",
+            "medios": [
+              "correo",
+              "app"
+            ],
+            "motivo": "Nueva solicitud por revisar"
+          }
+        ]
+      },
+      "criteriosAceptacion": [
+        {
+          "id": "F01-CA1",
+          "dado": "un colaborador sin solicitudes que se traslapen",
+          "cuando": "envía fechas válidas de hasta 10 días hábiles",
+          "entonces": "la solicitud queda Enviada y su jefe recibe aviso"
+        },
+        {
+          "id": "F01-CA2",
+          "dado": "un colaborador",
+          "cuando": "pide más de 10 días hábiles seguidos",
+          "entonces": "no puede enviar y ve el límite"
+        },
+        {
+          "id": "F01-CA3",
+          "dado": "una solicitud enviada del 21 al 31",
+          "cuando": "pide otra del 30 al 2",
+          "entonces": "no puede enviar y ve con cuál se traslapa"
+        }
+      ],
+      "integraciones": {
+        "estado": "no-aplica"
+      },
+      "programado": {
+        "estado": "no-aplica"
+      }
+    },
+    {
+      "id": "F02",
+      "nombre": "Aprobar o rechazar solicitud",
+      "actorPrincipal": "A02",
+      "otrosActores": [
+        "A01"
+      ],
+      "disparador": "Notificación o entrar a Pendientes",
+      "entidades": [
+        {
+          "entidad": "E01",
+          "transiciones": [
+            {
+              "desde": "enviada",
+              "hacia": "aprobada"
+            },
+            {
+              "desde": "enviada",
+              "hacia": "rechazada"
+            }
+          ]
+        }
+      ],
+      "reglas": [],
+      "pasos": [
+        {
+          "n": 1,
+          "descripcion": "Ve la lista de pendientes de su equipo"
+        },
+        {
+          "n": 2,
+          "descripcion": "Abre el detalle"
+        },
+        {
+          "n": 3,
+          "descripcion": "Aprueba; regresa a la lista con aviso"
+        }
+      ],
+      "alternos": [
+        {
+          "id": "3a",
+          "desdePaso": 3,
+          "descripcion": "Rechaza y captura motivo obligatorio",
+          "transicion": {
+            "entidad": "E01",
+            "hacia": "rechazada"
+          }
+        }
+      ],
+      "casosEspeciales": {
+        "sinRegistros": {
+          "descripcion": "Lista de pendientes vacía",
+          "categoria": "ninguna",
+          "mensaje": "No tienes solicitudes por revisar"
+        },
+        "invalido": {
+          "descripcion": "Rechazar sin motivo",
+          "categoria": "validacion",
+          "mensaje": "Escribe el motivo del rechazo"
+        },
+        "yaAtendido": {
+          "descripcion": "Otro jefe o la misma persona ya la atendió",
+          "categoria": "conflicto",
+          "mensaje": "Esta solicitud ya fue atendida. Actualizamos la lista."
+        },
+        "sinPermiso": {
+          "descripcion": "Quien no es jefe no ve Pendientes",
+          "categoria": "sin-permiso",
+          "mensaje": "No tienes acceso a esta sección"
+        },
+        "limites": {
+          "descripcion": "Motivo de menos de 5 o más de 500 caracteres",
+          "categoria": "validacion",
+          "mensaje": "El motivo debe tener entre 5 y 500 caracteres"
+        },
+        "repeticion": {
+          "descripcion": "Aprobar dos veces la misma solicitud no cambia nada la segunda vez",
+          "categoria": "ninguna"
+        },
+        "accesoAjeno": {
+          "descripcion": "Un jefe intenta abrir la solicitud de alguien fuera de su equipo o de otra empresa",
+          "categoria": "no-existe",
+          "mensaje": "No encontramos esta solicitud"
+        },
+        "sistemaExterno": {
+          "estado": "no-aplica"
+        },
+        "todoONada": {
+          "estado": "no-aplica"
+        },
+        "sinUsuario": {
+          "descripcion": "La solicitud vence si llega la fecha de inicio sin respuesta (ver E01)",
+          "categoria": "ninguna"
+        },
+        "otros": [
+          {
+            "descripcion": "A01 canceló mientras se revisaba",
+            "categoria": "conflicto",
+            "mensaje": "El colaborador canceló esta solicitud"
+          }
+        ]
+      },
+      "cierre": {
+        "actorPrincipal": "La lista sin esa solicitud",
+        "otrosActores": "A01 ve el nuevo estado y, si fue rechazada, el motivo",
+        "notificaciones": [
+          {
+            "destinatario": "A01",
+            "medios": [
+              "correo",
+              "app"
+            ],
+            "motivo": "Resultado de su solicitud"
+          }
+        ]
+      },
+      "criteriosAceptacion": [
+        {
+          "id": "F02-CA1",
+          "dado": "una solicitud Enviada de su equipo",
+          "cuando": "el jefe la aprueba",
+          "entonces": "queda Aprobada y el colaborador recibe aviso"
+        },
+        {
+          "id": "F02-CA2",
+          "dado": "una solicitud Enviada",
+          "cuando": "el jefe rechaza sin motivo",
+          "entonces": "no puede continuar"
+        },
+        {
+          "id": "F02-CA3",
+          "dado": "una solicitud ya atendida por otra persona",
+          "cuando": "el jefe intenta aprobarla",
+          "entonces": "ve el aviso de ya atendida y la lista se actualiza"
+        }
+      ],
+      "integraciones": {
+        "estado": "no-aplica"
+      },
+      "programado": "Vencimiento automático al llegar la fecha de inicio"
+    },
+    {
+      "id": "F03",
+      "nombre": "Cancelar solicitud",
+      "actorPrincipal": "A01",
+      "otrosActores": [
+        "A02"
+      ],
+      "disparador": "Botón Cancelar en una solicitud Enviada",
+      "entidades": [
+        {
+          "entidad": "E01",
+          "transiciones": [
+            {
+              "desde": "enviada",
+              "hacia": "cancelada"
+            }
+          ]
+        }
+      ],
+      "reglas": [],
+      "pasos": [
+        {
+          "n": 1,
+          "descripcion": "Abre una solicitud Enviada"
+        },
+        {
+          "n": 2,
+          "descripcion": "Elige Cancelar y confirma"
+        }
+      ],
+      "alternos": [
+        {
+          "id": "2a",
+          "desdePaso": 2,
+          "descripcion": "No confirma; no cambia nada"
+        }
+      ],
+      "casosEspeciales": {
+        "sinRegistros": {
+          "estado": "no-aplica"
+        },
+        "invalido": {
+          "estado": "no-aplica"
+        },
+        "yaAtendido": {
+          "descripcion": "El jefe ya la aprobó o rechazó",
+          "categoria": "conflicto",
+          "mensaje": "Ya no se puede cancelar: la solicitud fue atendida"
+        },
+        "sinPermiso": {
+          "descripcion": "El botón no aparece en solicitudes que no están Enviadas",
+          "categoria": "ninguna"
+        },
+        "limites": {
+          "estado": "no-aplica"
+        },
+        "repeticion": {
+          "descripcion": "Cancelar dos veces no cambia nada",
+          "categoria": "ninguna"
+        },
+        "accesoAjeno": {
+          "descripcion": "Intentar cancelar la solicitud de otra persona",
+          "categoria": "no-existe",
+          "mensaje": "No encontramos esta solicitud"
+        },
+        "sistemaExterno": {
+          "estado": "no-aplica"
+        },
+        "todoONada": {
+          "estado": "no-aplica"
+        },
+        "sinUsuario": {
+          "estado": "no-aplica"
+        },
+        "otros": []
+      },
+      "cierre": {
+        "actorPrincipal": "La solicitud como Cancelada",
+        "otrosActores": "Desaparece de Pendientes de A02",
+        "notificaciones": [
+          {
+            "destinatario": "A02",
+            "medios": [
+              "app"
+            ],
+            "motivo": "Solicitud cancelada"
+          }
+        ]
+      },
+      "criteriosAceptacion": [
+        {
+          "id": "F03-CA1",
+          "dado": "una solicitud Enviada propia",
+          "cuando": "el colaborador cancela y confirma",
+          "entonces": "queda Cancelada y desaparece de Pendientes del jefe"
+        }
+      ],
+      "integraciones": {
+        "estado": "no-aplica"
+      },
+      "programado": {
+        "estado": "no-aplica"
+      }
+    }
+  ],
+  "calidad": {
+    "tiempoRespuesta": {
+      "estado": "por-definir",
+      "responsable": "PO con BE",
+      "fecha": "2026-12-11"
+    },
+    "volumen": "Unas 300 solicitudes al mes; picos en diciembre",
+    "disponibilidad": {
+      "estado": "por-definir",
+      "responsable": "PO",
+      "fecha": "2026-12-11"
+    }
+  },
+  "dinero": {
+    "estado": "no-aplica"
+  },
+  "referencias": [
+    {
+      "id": "REF01",
+      "recurso": "referencias/formato-vacaciones-actual.xlsx",
+      "queTomar": "Los campos que hoy se capturan",
+      "relacionadaCon": [
+        "E01"
+      ]
+    }
+  ],
+  "supuestos": [
+    {
+      "id": "S01",
+      "descripcion": "Si el colaborador sale sin enviar, no se guarda borrador",
+      "relacionadoCon": [
+        "F01"
+      ],
+      "aceptadoPor": "Responsable de negocio"
+    }
+  ],
+  "preguntasAbiertas": [],
+  "decisiones": [
+    {
+      "id": "D01",
+      "origen": "H01",
+      "decision": "El límite se mantiene en 10 días hábiles",
+      "decidioPor": "PO",
+      "fecha": "2026-12-03",
+      "relacionadoCon": [
+        "R01"
+      ],
+      "firmeza": "firme"
+    },
+    {
+      "id": "D02",
+      "origen": "H02",
+      "decision": "Las solicitudes vencen al llegar la fecha de inicio sin respuesta",
+      "decidioPor": "PO",
+      "fecha": "2026-12-04",
+      "firmeza": "provisional",
+      "mientrasTanto": "Se construye el estado Vencida; el aviso al jefe queda pendiente de confirmar",
+      "relacionadoCon": [
+        "E01",
+        "F02"
+      ]
+    }
+  ]
+}

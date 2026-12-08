@@ -1,0 +1,17 @@
+# Datos internos de cada producto: no se versionan aquí
+ensayo/insumos/
+ensayo/_clave/
+ensayo/corridas/
+ensayo/reporte-revisor*.md
+ensayo/comparacion*.md
+calibracion/
+corridas/
+fuente-de-verdad/*/*
+!fuente-de-verdad/*/LEEME.md
+proyectos/*/fuente-de-verdad/*
+!proyectos/*/fuente-de-verdad/LEEME.md
+# Bitácora local y archivos de sincronización
+estado/
+.sync/
+*.zip
+__pycache__/

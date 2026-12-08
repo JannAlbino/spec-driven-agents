@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./ensayo/_clave/**)",
+      "Read(./ensayo/corridas/**)",
+      "Read(./calibracion/**)",
+      "Read(./lineamientos/_semillas-2026-12-07/**)"
+    ]
+  }
+}

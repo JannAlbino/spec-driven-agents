@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/JannAlbino/spec-driven-agents/revisor-specs/contrato/hallazgo.schema.json",
+  "title": "Hallazgo del revisor de specs",
+  "description": "Un hallazgo por línea en los archivos .jsonl de cada agente. Mismo formato para todos los agentes y todos los proyectos. Basado en el formato del informe de revisión del PO: pregunta con ejemplo concreto, opciones con su consecuencia, evidencia citada y destino.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "agente", "comprobacion", "tipo", "severidad", "destino", "ubicacion", "evidencia", "resumen"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^H-(FE|BE|QA|IA|ESC|RES|J|X|V)-[0-9]{2,4}$",
+      "description": "H-<área>-NN. FE front, BE back, QA, IA, ESC escenarios, RES resoluciones, J juez (estructura), X cruce, V validador sin IA."
+    },
+    "agente": {
+      "enum": ["front", "back", "qa", "ia", "escenarios", "resoluciones", "juez", "validador"]
+    },
+    "comprobacion": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Qué regla lo detectó: ID de la lista de comprobación (CF-04), RES:<id de la resolución>, ESC:<familia>, X:<cruce>, NUEVO si no está en ninguna lista."
+    },
+    "tipo": {
+      "enum": ["hueco", "contradiccion", "ambiguedad", "decision-implicita", "resolucion-a-medias", "resolucion-contradicha", "escenario-sin-respuesta", "estructura", "prototipo-vs-spec"]
+    },
+    "severidad": {
+      "enum": ["Bloqueante", "Importante", "Menor"],
+      "description": "Bloqueante: no se puede construir o probar sin adivinar. Importante: afecta un caso alterno, especial o un rol. Menor: claridad, nombres o redacción."
+    },
+    "prioridad": {
+      "enum": ["bloquea-version", "bloquea-validacion", "mejora"],
+      "description": "La pone el juez al consolidar. bloquea-version: impide sacar la versión o corte. bloquea-validacion: impide la validación técnica. mejora: lo demás."
+    },
+    "destino": {
+      "enum": ["po", "correccion", "tecnico"],
+      "description": "po: decisión de negocio, va como pregunta al dueño. correccion: ya está decidido (resolución, regla, catálogo) y solo hay que corregir la spec. tecnico: proveedor, sandbox, llaves, cuentas, ambientes, arquitectura; no va al PO."
+    },
+    "ubicacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archivos"],
+      "properties": {
+        "archivos": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "ids": { "type": "array", "items": { "type": "string" }, "description": "IDs de la spec afectados: F02, E01, R03, F02-CA1, RN-12, INV-030…" },
+        "seccion": { "type": "string" }
+      }
+    },
+    "evidencia": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["archivo"],
+        "properties": {
+          "archivo": { "type": "string" },
+          "linea": { "type": "integer", "minimum": 1 },
+          "cita": { "type": "string", "minLength": 3, "description": "Texto exacto, sin comillas." },
+          "ausente": { "type": "string", "description": "Si lo que falta es el problema: dónde se buscó." }
+        },
+        "anyOf": [ { "required": ["cita"] }, { "required": ["ausente"] } ]
+      }
+    },
+    "resumen": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Una o dos frases en lenguaje de negocio: qué está mal o qué falta."
+    },
+    "pregunta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texto", "ejemplo", "opciones"],
+      "properties": {
+        "texto": { "type": "string", "minLength": 10, "description": "Una sola pregunta, sin proponer la respuesta." },
+        "ejemplo": { "type": "string", "minLength": 10, "description": "Caso concreto con una persona, un dato y un momento. Ej.: «Carla pone una reservación en su carrito y el precio sube mientras paga»." },
+        "opciones": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["clave", "texto", "consecuencia"],
+            "properties": {
+              "clave": { "type": "string", "pattern": "^[A-D]$" },
+              "texto": { "type": "string" },
+              "consecuencia": { "type": "string", "description": "Qué implica para construir y para la persona del ejemplo." }
+            }
+          }
+        }
+      }
+    },
+    "correccion": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Qué debe decir la spec y por qué (cita la resolución, regla o ficha que ya lo decide)."
+    },
+    "propuesta_tecnica": { "type": "string" },
+    "fuente": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "IDs de la fuente de verdad que lo sustentan: resoluciones (Q-047), parámetros (PM-12), fichas (KB-0d331460), proveedores (PRV-03)."
+    },
+    "relacionados": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    { "if": { "properties": { "destino": { "const": "po" } } }, "then": { "required": ["pregunta"] } },
+    { "if": { "properties": { "destino": { "const": "correccion" } } }, "then": { "required": ["correccion"] } }
+  ]
+}
