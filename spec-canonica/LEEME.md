@@ -11,5 +11,8 @@ Y del Proyecto del Redactor:
 - `01-instrucciones-proyecto.md`
 - `plantilla-spec.md` (reemplaza a `redactor-specs/plantilla-spec.md`)
 - `ejemplo-spec.md`
+- `GUIA-FORMATO.md` (cómo organizar y partir la spec)
+
+Para armar el Proyecto de Claude de un producto: `proyectos/_plantilla/proyecto-claude/LEEME.md`.
 
 Con el schema aquí, el revisor valida estructura e IDs antes de usar IA (paso 1 del juez).

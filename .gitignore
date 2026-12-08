@@ -15,3 +15,6 @@ estado/
 .sync/
 *.zip
 __pycache__/
+
+# Archivos para subir a cada Proyecto de Claude (llevan la fuente de verdad)
+proyectos/*/proyecto-claude/subir/

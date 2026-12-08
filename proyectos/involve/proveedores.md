@@ -1,7 +1,7 @@
 ---
 catalogo: proveedores
 producto: Involve
-version: 2
+version: 3
 fecha: 2026-12-08
 responsable: Jannette Albino
 confirma: Tech Lead de la plataforma (Eliu)
@@ -26,12 +26,12 @@ Lista de los servicios de terceros que Involve ya usa. La leen el redactor y el 
 | PRV-01 | Correo transaccional | SendGrid | En operación | Envío, dominio remitente, llaves por ambiente | Qué evento dispara cada correo, a quién, qué dice y si la persona puede dejar de recibirlo |
 | PRV-02 | Facturación electrónica (CFDI) | FacturAPI | En operación; llave de prod pendiente de despliegue | Timbrado, cancelación del CFDI, llaves por ambiente | Qué se factura y cuándo, qué datos fiscales se piden y en qué momento, qué pasa con la factura si hay reembolso |
 | PRV-03 | Pagos | Stripe | En operación; llave de prod pendiente | Procesador, webhooks, llaves por ambiente | Precio, impuestos, cuándo se cobra, reintentos que ve la persona, reembolsos y cancelaciones |
-| PRV-04 | SMS | Twilio | Por confirmar si opera en cada ambiente | Envío, número remitente, llaves por ambiente | Qué evento dispara el SMS, a quién y qué dice |
-| PRV-05 | WhatsApp | Meta WhatsApp Business (WABA «Involve RH Candidatos») | En operación; un solo WABA para dev, stage y prod | Cuenta, número, envío, alta de plantillas ante Meta | Qué mensajes se mandan, su texto, su disparador y si la persona lo acepta (consentimiento) |
+| PRV-04 | SMS | Twilio | Por confirmar si opera; el paquete 1.3.0 no menciona SMS (QA 7-dic, BLQ-03) | Envío, número remitente, llaves por ambiente | Qué evento dispara el SMS, a quién, qué dice y por qué canal le llega a la persona (SMS, WhatsApp o correo) |
+| PRV-05 | WhatsApp | Meta WhatsApp Business (WABA «Involve RH Candidatos») | En operación; un solo WABA para dev, stage y prod | Cuenta, número, envío, alta de plantillas ante Meta | Qué mensajes se mandan, su texto, su disparador, si la persona lo acepta (consentimiento) y si la mensajería entra a la 1.0 o a R2 |
 | PRV-06 | Infraestructura, base de datos y archivos | AWS (RDS, S3, Amplify) | En operación; región de la 1.0 por confirmar con Legal (OPS-01) | Servidores, almacenamiento, despliegue, cifrado y respaldos | Cuánto tiempo se guarda cada dato y qué se borra (retención), qué archivos sube la persona y de qué tamaño |
 | PRV-07 | Acceso con cuenta de Google | Google (SSO del IAM) | En operación en prod | App OAuth, llaves, configuración del IAM | Qué métodos de acceso ofrece cada pantalla y a qué rol |
 
-Fuente del estado: anexo de QA `../../lineamientos/03-qa-registro-dependencias.md` («Terceros por ambiente»). El estado por ambiente lo mantiene QA en ese registro, no en la spec.
+Fuente del estado: anexo de QA `../../lineamientos/03-qa-registro-dependencias.md` («Terceros por ambiente», 4-dic) y el reporte de QA «Pendientes de involve 1.3.0» (7-dic, SCRUM-4952). El estado por ambiente lo mantiene QA en ese registro, no en la spec.
 
 ## Sin proveedor en el catálogo
 
@@ -40,9 +40,11 @@ Si una spec necesita alguno de estos, es un **pendiente técnico**, no una pregu
 | Capacidad | Situación | Dónde se sigue |
 |---|---|---|
 | Modelo de IA (extracción de CV, match, agente) | Sin decidir | Registro QA: BLQ-02 |
-| Antirrobot («No soy un robot») | Contradicción: BLQ-09 dice que no hay uno que reutilizar y BLQ-01 nombra reCAPTCHA | Registro QA: BLQ-01, BLQ-09 |
-| Voz y video (R2) | Sin proveedor | Registro QA: BLQ-09, DEP-16 |
-| Acceso con Microsoft y LinkedIn | Solo Google está encendido en prod | Registro QA: BLQ-05 |
+| Voz (R2) | Sin proveedor; bajó a R2 en la 1.3.0 | QA 7-dic: BLQ-01 |
+| Monitoreo y alertas de prod | Sin herramienta ni umbrales | QA 7-dic: RSG-02 (DP-84) |
+| Respaldo si falla el correo | Sin definir | QA 7-dic: DEP-08 (DP-85) |
+
+Ya no aplican con la 1.3.0 (QA 7-dic): antirrobot (BLQ-09 cerrado: el código de 6 dígitos comprueba a la persona) y proveedor de video (DEP-16 cerrado: la entrevista guarda el enlace que pega quien agenda).
 
 ## Vistos en la documentación, por confirmar
 
@@ -56,8 +58,7 @@ Aparecen en la fuente de verdad o en el registro de QA, pero nadie del área té
 | Prospección comercial | Apollo | `00a-ANEXO-PRODUCTO`, línea 4876; `00b-ANEXO-NEGOCIO` | Si toca alguna spec de producto o solo a Comercial |
 | Analítica web y campañas | Google Analytics / Google Ads, Meta Ads | `00a-ANEXO-PRODUCTO`, KB-221caa11 | Qué eventos de producto se mandan |
 | Analítica avanzada y modelos | Dataiku | Registro QA: BLQ-04 (CT-12), BLQ-08 | Conexión, región y dueño (R3) |
-| Acceso con LinkedIn y Microsoft | LinkedIn, Microsoft | Registro QA: BLQ-05, FUE-10 | LinkedIn está apagado en prod y Microsoft no tiene adaptador |
-| Antirrobot | reCAPTCHA | Registro QA: BLQ-01 | Ver la contradicción en la tabla anterior |
+| Acceso con LinkedIn y Microsoft | LinkedIn, Microsoft | QA 7-dic: BLQ-05 cerrado (ya están en 6.8 de la 1.3.0) | En prod LinkedIn está apagado y Microsoft no tiene adaptador: es trabajo técnico, no pregunta al PO |
 
 ## Lo que no cambia con este catálogo
 
@@ -66,7 +67,11 @@ Aparecen en la fuente de verdad o en el registro de QA, pero nadie del área té
 
 ## Por confirmar con el área técnica
 
-- CERT-DIR-09 (qué reutiliza la 1.0) está abierto con Dirección. Este catálogo propone que la reutilización la confirme el área técnica. Mientras no se cierre, cuenta como pendiente técnico, no como pregunta al PO.
+- **Choca con el paquete 1.3.0.** El paquete deja la elección de proveedores como decisiones de Dirección General «con Doble Cinco y TAMA Ops»: DP-85 (correo, pagos y facturación) y DP-43 (WhatsApp). Es BLQ-01 del reporte de QA del 7-dic; antes era CERT-DIR-09. Este catálogo propone separarlas:
+  - **Técnico:** qué proveedor, si se reutiliza la cuenta que ya opera, sandbox y llaves (la parte de proveedor de BLQ-01 y BLQ-03, y FUE-04 completo).
+  - **Negocio (PO):** si la mensajería entra a la 1.0 o a R2 (6.8 y 2.2 se contradicen) y por qué canal le llega el código a la persona (SMS o WhatsApp).
+  Mientras Dirección no lo acepte, el revisor marca la parte de proveedor como pendiente técnico, no como pregunta al PO.
+- La 1.3.0 deja la plataforma 0.1 «solo como referencia» (6.17:35). Este catálogo habla de cuentas y servicios de terceros, no de reutilizar código de la 0.1.
 - El anexo de producto dice que Twilio también manda WhatsApp (`../../fuente-de-verdad/involve/00a-ANEXO-PRODUCTO-INVOLVE.md`, línea 4619). El registro de QA dice que WhatsApp va por el WABA de Meta. Falta confirmar cuál opera.
 
 ## Cómo se cambia
@@ -77,3 +82,4 @@ Agregar, quitar o cambiar un proveedor lo hace el área técnica con una ADR. Se
 |---|---|---|---|
 | 1 | 2026-12-08 | Alta con los cinco proveedores en operación | Jannette Albino |
 | 2 | 2026-12-08 | Se aclara que no es lista cerrada; se suman AWS y Google (PRV-06, PRV-07) y los proveedores vistos en la documentación, por confirmar | Jannette Albino |
+| 3 | 2026-12-08 | Se alinea con el reporte de QA del 7-dic (1.3.0): DP-85 y DP-43 en lugar de CERT-DIR-09; salen antirrobot y video; se separa proveedor (técnico) de canal y alcance (PO) | Jannette Albino |

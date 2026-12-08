@@ -37,7 +37,7 @@ Aprobada si coincide en al menos 16 de 19.
 ## Prueba 3 · Ensayo oficial (v1, 8-dic)
 - Resultado: 66 encontradas, 73 parciales, 129 no encontradas de 268 (**51.9 %** contra 80 % pedido). De las 65 que bloquean la versión, 12 encontradas y 20 parciales.
 - Causas de lo no encontrado: no se leyeron todas las subsecciones (2.3, 2.4, 0.0, 0.3, 6.16; 2.7 y 5.9 solo por búsqueda); faltaban escenarios «qué pasa si»; las respuestas del dueño aplicadas a medias no se cotejaban una por una; faltó el prototipo 1.2.0.
-- Reporte y comparación: `corridas/2026-12-08-involve-1.2.0/` (en la carpeta de trabajo; no se versionan).
+- Reporte y comparación: `ensayo/corridas/2026-12-08-involve-1.2.0/` y la vuelta sobre 1.3.0 en `ensayo/corridas/2026-12-08-involve-1.3.0/` (en la carpeta de trabajo; no se versionan).
 
 ## Prueba 5 · Ensayo v2
 Qué cambia contra la v1 (rama `v2-agentes-generales`):
