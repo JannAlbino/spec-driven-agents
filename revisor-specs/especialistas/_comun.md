@@ -6,11 +6,15 @@ Aplican a los especialistas (front, back, QA, IA), al agente de escenarios, al v
 - **Corrida:** carpeta `corridas/<id>/`. Ahí están `manifiesto.json`, `indice.json` y `resoluciones.md`, y ahí escribes tu salida.
 - **Proyecto:** `proyectos/<producto>/proyecto.json`, su `mapa-formato.md` (dónde está cada cosa en *esta* spec) y su catálogo de proveedores.
 - **Tus unidades:** las del manifiesto que tienen tu nombre en `agentes`. Las lees **completas**, de la línea `desde` a la línea `hasta`.
+- **Contexto de la fuente:** `contexto/<módulo>.md` en la corrida. Trae las fichas de la fuente de verdad que tocan tu módulo (roles, parámetros, pendientes, resoluciones del módulo, lo que la spec cita y lo que nombra), cada una con su ID, prioridad y origen, y la tabla de trazas. Léelo antes que tus unidades.
 - **Extracciones:** para los archivos gigantes que lee el lector, en `extracciones/` hay una ficha por unidad. Úsalas para no leer un millón de caracteres; abre el original solo para citar.
 
 ## Cómo lees
 1. Lee tus unidades completas, en orden. No te saltes ninguna.
-2. Para todo lo demás (otra subsección, la fuente de verdad, un ID que no conoces), **busca por ID** con `indice.json` y abre solo ese fragmento. No leas anexos completos.
+2. Para todo lo demás (otra subsección, la fuente de verdad, un ID que no conoces), **busca por ID** y abre solo ese fragmento. No leas anexos completos.
+   - De la fuente de verdad: `python <fuente_consultable.script> <fuente_consultable.raiz> id Q-040 PM-05` (trae cada ficha con la resolución que la corrige) o `... buscar "crédito de vacante"`.
+   - De la spec: `indice.json` de la corrida.
+   - Si una ficha dice **«corregida por»**, manda esa resolución: cita la resolución en `fuente`, no la ficha.
 3. Al terminar cada unidad, agrégala a tu archivo de cobertura (ver «Qué escribes»). Solo declara lo que leíste completo.
 4. No leas nada de lo que el proyecto marca como prohibido (`ensayo.prohibido_leer` en `proyecto.json`): son respuestas esperadas o corridas anteriores. Si una búsqueda te lleva ahí, no abras el archivo.
 

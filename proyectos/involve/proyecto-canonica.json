@@ -1,6 +1,6 @@
 {
   "producto": "Involve",
-  "_nota": "Para specs nuevas de Involve que salen del Redactor de Specs (formato canónico, archivo único o carpeta según GUIA-FORMATO.md). El paquete TAMA V2.4 se revisa con proyecto.json.",
+  "_nota": "Para specs nuevas de Involve que salen del Redactor de Specs (formato canónico, archivo único o carpeta según GUIA-FORMATO.md). El paquete TAMA V2.4 se revisa con proyecto.json. Fuente de verdad: la carpeta de Drive «04-conocimiento» (2-dic). La vuelta 2 (Q-192 a Q-213) todavía no está en Drive: si la spec la cita, sale como «No está en la fuente».",
   "raiz": ".",
   "formato_spec": "canonica-1.1",
   "mapa_formato": "revisor-specs/formatos/spec-canonica-1.1.md",
@@ -10,12 +10,12 @@
   "clasificacion": "lineamientos/04-ia/classification/project-classification-decision-table.md",
   "fuente_de_verdad": [
     {
-      "archivo": "fuente-de-verdad/involve/vigente-1.3.0/00-RESOLUCIONES-INVOLVE.md",
+      "archivo": "fuente-de-verdad/involve/00-RESOLUCIONES-INVOLVE-1.1.0.md",
       "rol": "resoluciones",
       "prioridad": 1
     },
     {
-      "archivo": "fuente-de-verdad/involve/vigente-1.3.0/00-CONOCIMIENTO-INVOLVE.md",
+      "archivo": "fuente-de-verdad/involve/00-CONOCIMIENTO-INVOLVE.md",
       "rol": "maestro",
       "prioridad": 2
     },
@@ -30,11 +30,17 @@
       "prioridad": 2
     }
   ],
+  "fuente_consultable": {
+    "raiz": "fuente-de-verdad/involve/consultable",
+    "script": "fuente-de-verdad/scripts/consultar.py",
+    "max_contexto": 120000,
+    "_nota": "Fuente de Drive «04-conocimiento» partida en fichas por ID (fuente-de-verdad/scripts/fichas.py). Los agentes la consultan por ID o término; nadie lee los anexos completos."
+  },
   "resoluciones": {
-    "archivo": "fuente-de-verdad/involve/vigente-1.3.0/00-RESOLUCIONES-INVOLVE.md",
+    "archivo": "fuente-de-verdad/involve/00-RESOLUCIONES-INVOLVE-1.1.0.md",
     "encabezado": "^#{3,4} ((?:EQ|Q|D)-[0-9]{3})\\b",
     "pregunta": "\\*\\*Pregunta:\\*\\*\\s*(.+)",
-    "total_esperado": 196,
+    "total_esperado": 174,
     "lote": 12
   },
   "ids": {

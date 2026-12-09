@@ -25,10 +25,9 @@ No hace falta crear otro. Actualízalo:
 | `01-instrucciones-proyecto.md`, `plantilla-spec.md`, `ejemplo-spec.md`, `GUIA-FORMATO.md` | `spec-canonica/` (generales) | Vuelve a copiarlos y reemplázalos en el Proyecto |
 | `LEEME-producto.md` | Esta carpeta (propio de Involve) | Edítalo aquí |
 | `proveedores-involve.md` | `proyectos/involve/proveedores.md` | Vuelve a copiarlo cuando Eliu confirme proveedores |
-| `00-base-de-conocimiento-involve-1.3.0.md`, `00-R-resoluciones-involve-1.3.0.md` | Paquete TAMA Specs 1.3.0 (00 y 00-R, con la vuelta 2) | Reemplázalos cuando Luis Fernando publique una versión nueva |
-| `00a-anexo-producto-involve.md` | `fuente-de-verdad/involve/` (fichas al 30 nov) | Igual |
+| `fuente-*.md` (19) y `fuente-version.md` | La carpeta de Drive «04-conocimiento» convertida en fichas: `fuente-de-verdad/involve/consultable/` | Cuando Luis Fernando actualice Drive: copia los `00*.md` a `fuente-de-verdad/involve/`, corre `python fuente-de-verdad/scripts/fichas.py fuente-de-verdad/involve fuente-de-verdad/involve/consultable` y luego `python fuente-de-verdad/scripts/para-proyecto.py fuente-de-verdad/involve/consultable proyectos/involve/proyecto-claude/subir`. En el Proyecto, borra los `fuente-*` viejos y sube los nuevos |
 
-`subir/` no se versiona en el repo porque lleva la fuente de verdad del producto.
+Ya no van al Proyecto `00-R-resoluciones-involve-1.3.0.md`, `00-base-de-conocimiento-involve-1.3.0.md` ni `00a-anexo-producto-involve.md`: los dos primeros salieron de la spec 1.3.0, no de la fuente, y el anexo completo se reemplazó por las fichas. Quedaron en `_retirados-2026-12-09/`. Si ya los subiste al Proyecto, bórralos de ahí.
 
 ## De la spec a los agentes
 
@@ -41,5 +40,5 @@ No hace falta crear otro. Actualízalo:
 
 ## Antes de compartirlo
 
-- Confirma con Luis Fernando que la base 1.2 y las resoluciones del paquete 1.3.0 son las vigentes.
+- Pide a Luis Fernando que suba a Drive la vuelta 2 del dueño (Q-192 a Q-213). Mientras no esté, el redactor y el revisor la marcan como «falta en la fuente».
 - Haz una prueba corta tú misma: un flujo pequeño en texto libre y revisa que pregunte escenarios, cite PRV-xx y no pregunte proveedores.

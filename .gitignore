@@ -21,3 +21,11 @@ proyectos/*/proyecto-claude/subir/
 
 # Specs de cada producto (datos internos)
 specs/
+
+compartir/
+
+# Los scripts de la fuente consultable sí se versionan (los datos no)
+!fuente-de-verdad/scripts/
+!fuente-de-verdad/scripts/*
+proyectos/*/proyecto-claude/_retirados-*/
+ensayo/contexto/

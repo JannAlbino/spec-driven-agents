@@ -24,6 +24,12 @@
       "prioridad": 2
     }
   ],
+  "fuente_consultable": {
+    "raiz": "fuente-de-verdad/<producto>/consultable",
+    "script": "fuente-de-verdad/scripts/consultar.py",
+    "max_contexto": 120000,
+    "_nota": "Opcional. Se genera con fuente-de-verdad/scripts/fichas.py si la fuente del producto tiene el formato de Base de Conocimiento (00-RESOLUCIONES, 00-CONOCIMIENTO, anexos con KB-xxxxxxxx). Si no, quita esta clave."
+  },
   "resoluciones": {
     "archivo": "fuente-de-verdad/NOMBRE/decisiones-del-dueno.md",
     "encabezado": "^#{3,4} ((?:Q|D)-[0-9]{3})\\b",

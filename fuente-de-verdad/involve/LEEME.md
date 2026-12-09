@@ -12,3 +12,11 @@ Copia de la carpeta de Drive «04-conocimiento» (Luis Fernando Téllez), archiv
 Jerarquía: 00-RESOLUCIONES > 00-CONOCIMIENTO > anexos > prototipo.
 
 Nota: el paquete 1.2.0 trae su propia copia de 00 (v1.2) y 00-R, un poco más nuevas que estas. Para el ensayo se usan las de esta carpeta, que son las que tuvo el PO.
+
+## Ojo con `vigente-1.3.0/`
+
+Esos dos archivos salieron del **paquete de specs 1.3.0** (la spec de negocio), no de Drive. No son fuente de verdad: la spec no puede ser su propia referencia. La fuente es lo que esté en «04-conocimiento» de Drive. Cuando Luis Fernando suba ahí la vuelta 2 (Q-192 a Q-213), se copia a esta carpeta y se regenera `consultable/`.
+
+## `consultable/`
+
+La misma fuente en fichas por ID. Se genera con `../scripts/fichas.py`; ver `../scripts/LEEME.md`.

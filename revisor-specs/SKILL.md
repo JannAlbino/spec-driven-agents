@@ -29,6 +29,11 @@ python revisor-specs/scripts/indice.py     --proyecto <proyecto.json> --spec <sp
 python revisor-specs/scripts/manifiesto.py --proyecto <proyecto.json> --spec <spec> --corrida corridas/<id>
 ```
 - Si `indice.py` reporta problemas (faltan resoluciones, fuentes que no existen), ponlos en el alcance.
+- **Contexto de la fuente** (si `proyecto.json` trae `fuente_consultable`): arma un paquete por módulo de la spec, para que nadie lea la fuente completa:
+  ```
+  python <fuente_consultable.script> <fuente_consultable.raiz> contexto <spec o modulos/<m>/> --modulo <m> --max <max_contexto> --salida corridas/<id>/contexto/<m>.md
+  ```
+  Si la spec tiene `transversal/` y `modulos/`, uno por módulo. Si es un solo archivo o un paquete sin módulos, uno por cada subsección grande o uno solo con `--modulo transversal`. Cada paquete abre con la tabla **Trazas**: lo que la spec cita y no existe en la fuente o sigue pendiente del dueño. Si la fuente no está consultable, sigue con `indice.json` y dilo en el alcance.
 - Si la spec es canónica, corre también `python revisor-specs/validar.py <spec>.md` y pasa sus hallazgos `H-V-NN` a `hallazgos/validador.jsonl` (formato del contrato).
 - Si no puedes ejecutar código, arma el manifiesto a mano: una fila por archivo de la spec con los agentes que lo leen según `manifiesto.asignacion`, y parte en bloques de 60 mil caracteres los archivos grandes.
 
@@ -43,9 +48,9 @@ Lanza **en un solo mensaje**, en paralelo, sin pasarles los hallazgos de los dem
 
 | Agente | Modelo | Qué le pasas |
 | --- | --- | --- |
-| `spec-front`, `spec-back`, `spec-qa` | Sonnet · alto | Corrida, `proyecto.json`, sus unidades del manifiesto |
+| `spec-front`, `spec-back`, `spec-qa` | Sonnet · alto | Corrida, `proyecto.json`, sus unidades del manifiesto y el `contexto/<m>.md` de su módulo |
 | `spec-ia` | Sonnet · alto | Lo mismo, solo si aplica |
-| `spec-escenarios` | Opus · alto | Corrida, `proyecto.json`, sus unidades |
+| `spec-escenarios` | Opus · alto | Corrida, `proyecto.json`, sus unidades y los `contexto/<m>.md` |
 | `spec-verificador-resoluciones` | Sonnet · medio | Corrida, `proyecto.json` y un lote de `resoluciones.md` (`resoluciones.lote` del proyecto, por ejemplo 12). Uno por lote, todos en paralelo |
 
 Mientras trabajan, lee tú las unidades asignadas a `juez` (gobierno, alcance, control de cambios) y las fichas del lector, y anota lo que vas a cruzar. Registra tus unidades en `cobertura/juez.jsonl`.
@@ -68,7 +73,10 @@ Lo que ningún agente ve solo. Cada hueco es un hallazgo `H-X-NN` (agente `juez`
 3. **Roles:** la matriz de permisos es la misma en front, back y QA, y coincide con la fuente de verdad.
 4. **Estados:** las transiciones de back son las que muestra front y prueba QA; ninguna prohibida aparece como posible.
 5. **IA ↔ back:** cada herramienta del agente está en el catálogo de back con su scope.
-6. **Spec ↔ fuente de verdad ↔ prototipo:** nombres, cifras y reglas iguales; lo que solo vive en el prototipo es `decision-implicita` o `prototipo-vs-spec`.
+6. **Spec ↔ fuente de verdad ↔ prototipo:** nombres, cifras y reglas iguales; lo que solo vive en el prototipo es `decision-implicita` o `prototipo-vs-spec`. Recorre las **Trazas** de cada `contexto/<m>.md`:
+   - **No está en la fuente:** la spec cita un ID que la fuente no tiene. Si es un marcador sin llenar (`Q-xxx`), hallazgo `correccion`. Si es una resolución real que falta en la fuente (por ejemplo, una vuelta del dueño que no se cargó), hallazgo Importante `tecnico` para quien mantiene la fuente, y en el alcance: «no se pudo cotejar».
+   - **Pendiente del dueño:** la spec no puede darlo por cerrado; si lo hace, hallazgo `po`.
+   - **Corregida por:** la spec debe decir lo de la resolución, no lo de la ficha corregida.
 7. **Glosario:** un término por concepto.
 8. **Terceros ↔ catálogo:** cada servicio de terceros cita su `PRV-xx`; lo que no está en el catálogo va con `destino: tecnico`.
 9. **Cifras:** la misma cifra (precio, plazo, límite, conteo) dice lo mismo en todas las subsecciones.
@@ -103,4 +111,4 @@ Solo con veredicto **Firmada para desarrollo**: llena «Firma del revisor» en e
 ## Reglas
 - Nunca inventes contenido de la spec: lo que falta se reporta como ausente diciendo dónde se buscó.
 - No propongas la respuesta de negocio; `propuesta_tecnica` solo para huecos técnicos.
-- No dejes que un agente lea el producto completo «por si acaso»: cada uno lee sus unidades y busca el resto por ID.
+- No dejes que un agente lea el producto completo «por si acaso»: cada uno lee sus unidades y busca el resto por ID (`consultar.py id` o `buscar`).
