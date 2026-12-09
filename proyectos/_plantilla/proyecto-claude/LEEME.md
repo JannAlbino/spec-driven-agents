@@ -26,6 +26,12 @@ Jerarquía cuando dos fuentes chocan: <orden>.
 
 ## Reglas propias de <producto>
 - <roles permitidos, nombres, idioma, alcance por spec>
+
+## Paquete de specs de <producto> (solo si negocio entrega la spec de todo el producto en un zip)
+- Cómo se reconoce: <nombre del zip y carpetas>
+- Dónde está cada cosa: <backlog, historias, mapa de pantallas>
+- IDs: <historias y pantallas, para --semillas y --pantallas>
+- Opciones de extraer-modulo.py: <--familias, --archivos-pantalla, --fuera>
 ```
 
 Si el producto todavía no tiene fuente de verdad ni catálogo, el Proyecto funciona igual: el redactor pregunta y deja lo técnico para el área técnica.

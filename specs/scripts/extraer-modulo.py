@@ -1,6 +1,12 @@
 """Saca de un paquete de specs grande solo lo que toca a un módulo o flujo, para dárselo al redactor.
 
-  python extraer-modulo.py <paquete.zip | carpeta-spec> <salida> --semillas INV-030,INV-112 [--pantallas INV-P-22] --palabras "de etapa,mover a" [--extra <archivo>...]
+  python extraer-modulo.py <paquete.zip | carpeta-spec> <salida> --semillas H-01,H-02 [--pantallas P-01] --palabras "palabra 1,palabra 2"
+         [--familias RN,CT,CP] [--archivos-pantalla "1.1,1.2,6.10"] [--fuera "00-kit,ingenieria"] [--extra <archivo>...]
+
+Sirve para cualquier producto; lo propio de cada paquete va en las opciones (LEEME-producto.md dice cuáles usar):
+--familias           prefijos de reglas, contratos y casos que se agregan cuando las historias los citan
+--archivos-pantalla  inicio del nombre de los archivos donde cuentan las --pantallas (vacío: en todos)
+--fuera              carpetas del zip que no son spec
 
 Acepta el zip del paquete tal como sale, o la carpeta descomprimida. Recorre las subcarpetas de la spec
 (0-ingesta … 6-contratos-y-sistema) y deja fuera el kit (00-kit-*). Si el paquete trae pruebas de
@@ -8,7 +14,7 @@ aceptación en Gherkin (ingenieria/aceptacion/*.feature), las agrega solas.
 
 Sin IA. Por cada archivo de la spec copia, con su número de línea:
 - las líneas que citan una semilla o una palabra clave,
-- las que definen (inician fila o encabezado con) los IDs que esas líneas citan (RN, CT, CP, INV-P, INV-F, DC),
+- las que definen (inician fila o encabezado con) los IDs de --familias que citan las líneas de las semillas,
 - el encabezado de sección y el de la tabla de cada línea, para que se entienda.
 Nada se resume ni se reescribe.
 """
@@ -21,15 +27,18 @@ extras = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--extra']
 # --pantallas INV-P-22,INV-P-28: semillas que solo cuentan en los archivos de pantallas (1.1, 1.2, 6.10),
 # porque una pantalla la comparten muchas historias y en el resto de la spec arrastraría todo
 pantallas = [s.strip() for s in arg('--pantallas').split(',') if s.strip()]
-ARCH_PANTALLA = re.compile(r'^(1\.1|1\.2|6\.10)-')
-FAM = re.compile(r'\b(?:RN|CT|CP)-\d+\b')  # se expande solo a reglas, contratos y casos de prueba
+_ap = [x.strip() for x in arg('--archivos-pantalla', '1.1,1.2,6.10').split(',') if x.strip()]
+ARCH_PANTALLA = re.compile(r'^(' + '|'.join(re.escape(x) + '-' for x in _ap) + ')') if _ap else re.compile('')
+FAMILIAS = [f.strip() for f in arg('--familias', 'RN,CT,CP').split(',') if f.strip()]
+FAM = re.compile(r'\b(?:' + '|'.join(re.escape(f) for f in FAMILIAS) + r')-\d+\b')  # reglas, contratos y casos de prueba
 LISTA = 40  # una línea que cita más IDs que esto es un inventario: se copia, pero no se expande desde ella
 if spec.lower().endswith('.zip'):
     import zipfile, tempfile
     tmp = tempfile.mkdtemp(prefix='paquete-')
     zipfile.ZipFile(spec).extractall(tmp)
     spec = tmp
-FUERA = re.compile(r'^(00-kit|__MACOSX|ingenieria|\.)', re.I)
+_fu = [x.strip() for x in arg('--fuera', '00-kit,ingenieria').split(',') if x.strip()]
+FUERA = re.compile(r'^(' + '|'.join(re.escape(x) for x in _fu + ['__MACOSX']) + r'|\.)', re.I)
 archivos = []
 for d, subs, fs in os.walk(spec):
     subs[:] = sorted(x for x in subs if not FUERA.match(x))

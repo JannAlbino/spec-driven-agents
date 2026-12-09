@@ -149,11 +149,18 @@ def provisional(carpeta):
         # Resoluciones con encabezado «### Q-192 · tema · peso»
         hs = list(re.finditer(r'(?m)^#{3,4} ((?:Q|EQ|D|PC)-\d+) · (.*?)(?: · (.*))?$', t))
         for i, m in enumerate(hs):
-            if m.group(1) in ya: continue
             fin = hs[i + 1].start() if i + 1 < len(hs) else len(t)
             sig = re.search(r'(?m)^##? ', t[m.end():fin])
             if sig: fin = m.end() + sig.start()
             tema = m.group(2).strip()
+            if m.group(1) in ya:
+                # Pendiente en la fuente oficial pero ya resuelta aquí: manda la resolución, marcada provisional
+                previa = next((f for f in fichas if f['id'] == m.group(1)), None)
+                sigue_pendiente = 'Pendiente' in (m.group(3) or '') or re.search(r'(?i)queda pendiente|se mantiene pendiente', t[m.start():fin])
+                if previa and previa['estado'] == 'Pendiente' and not sigue_pendiente:
+                    previa.update(texto=t[m.start():fin].strip() + f"\n- **En la fuente oficial:** sigue como pendiente (`{previa['origen']}` línea {previa['linea']}).",
+                                  estado='Firme · provisional (en Drive sigue pendiente)', origen=f'provisional/{n}', linea=linea(t, m.start()))
+                continue
             agrega(m.group(1), tema, flujo.get(m.group(1)) or modulo_por_texto(tema), (m.group(3) or '').strip(), n, t, m.start(), t[m.start():fin].strip())
         # Filas de respuestas que no tienen encabezado propio (PC-xxx)
         for m in re.finditer(r'(?m)^\| ((?:Q|EQ|D|PC)-\d+) \| ([^|]+) \|(.*)\|$', t):
