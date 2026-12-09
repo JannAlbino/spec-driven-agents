@@ -20,7 +20,7 @@ __pycache__/
 proyectos/*/proyecto-claude/subir/
 
 # Specs de cada producto (datos internos)
-specs/
+specs/*
 
 compartir/
 
@@ -29,3 +29,4 @@ compartir/
 !fuente-de-verdad/scripts/*
 proyectos/*/proyecto-claude/_retirados-*/
 ensayo/contexto/
+!specs/scripts/
