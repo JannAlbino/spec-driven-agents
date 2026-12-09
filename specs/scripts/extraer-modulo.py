@@ -1,6 +1,10 @@
 """Saca de un paquete de specs grande solo lo que toca a un módulo o flujo, para dárselo al redactor.
 
-  python extraer-modulo.py <carpeta-spec> <salida> --semillas INV-030,INV-112 --palabras "de etapa,mover a" [--extra <archivo>...]
+  python extraer-modulo.py <paquete.zip | carpeta-spec> <salida> --semillas INV-030,INV-112 [--pantallas INV-P-22] --palabras "de etapa,mover a" [--extra <archivo>...]
+
+Acepta el zip del paquete tal como sale, o la carpeta descomprimida. Recorre las subcarpetas de la spec
+(0-ingesta … 6-contratos-y-sistema) y deja fuera el kit (00-kit-*). Si el paquete trae pruebas de
+aceptación en Gherkin (ingenieria/aceptacion/*.feature), las agrega solas.
 
 Sin IA. Por cada archivo de la spec copia, con su número de línea:
 - las líneas que citan una semilla o una palabra clave,
@@ -20,7 +24,23 @@ pantallas = [s.strip() for s in arg('--pantallas').split(',') if s.strip()]
 ARCH_PANTALLA = re.compile(r'^(1\.1|1\.2|6\.10)-')
 FAM = re.compile(r'\b(?:RN|CT|CP)-\d+\b')  # se expande solo a reglas, contratos y casos de prueba
 LISTA = 40  # una línea que cita más IDs que esto es un inventario: se copia, pero no se expande desde ella
-archivos = sorted(os.path.join(spec, f) for f in os.listdir(spec) if f.endswith('.md')) + extras
+if spec.lower().endswith('.zip'):
+    import zipfile, tempfile
+    tmp = tempfile.mkdtemp(prefix='paquete-')
+    zipfile.ZipFile(spec).extractall(tmp)
+    spec = tmp
+FUERA = re.compile(r'^(00-kit|__MACOSX|ingenieria|\.)', re.I)
+archivos = []
+for d, subs, fs in os.walk(spec):
+    subs[:] = sorted(x for x in subs if not FUERA.match(x))
+    archivos += [os.path.join(d, f) for f in sorted(fs) if f.endswith('.md') and not f.startswith(('LEEME', 'README', '_', '.'))]
+for d, subs, fs in os.walk(spec):
+    if os.path.basename(d) == 'aceptacion' and 'ingenieria' in d.replace(os.sep, '/'):
+        extras += [os.path.join(d, f) for f in sorted(fs) if f.endswith('.feature') and not f.startswith('.')
+                   and os.path.join(d, f) not in extras and '__MACOSX' not in d]
+archivos = sorted(archivos, key=os.path.basename) + extras
+if not archivos:
+    sys.exit('No encontré subsecciones .md en ' + spec)
 textos = {a: open(a, encoding='utf-8').read().split('\n') for a in archivos}
 
 def es_hit(l, ids):

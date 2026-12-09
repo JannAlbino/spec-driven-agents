@@ -15,7 +15,7 @@ No hace falta crear otro. Actualízalo:
 1. En claude.ai, crea un Proyecto llamado **Redactor de Specs · Involve**.
 2. En las instrucciones del Proyecto, pega el contenido completo de `subir/01-instrucciones-proyecto.md`.
 3. Sube como archivos del Proyecto todo lo que está en `subir/` (puedes incluir de nuevo las instrucciones; no estorban).
-4. Recomienda a quien lo use el modelo **Sonnet**: es conversación y pesa la velocidad de respuesta.
+4. Modelo: **Opus, esfuerzo alto** cuando se sube un paquete o un zip para convertir (extraer, cruzar con la fuente, detectar contradicciones). **Sonnet** basta para describir un proceso en texto libre y contestar preguntas. No se cambia de modelo a media conversación.
 5. Compártelo con las personas de negocio y Producto que van a redactar.
 
 ## Qué lleva `subir/`
@@ -24,6 +24,7 @@ No hace falta crear otro. Actualízalo:
 | --- | --- | --- |
 | `01-instrucciones-proyecto.md`, `plantilla-spec.md`, `ejemplo-spec.md`, `GUIA-FORMATO.md` | `spec-canonica/` (generales) | Vuelve a copiarlos y reemplázalos en el Proyecto |
 | `LEEME-producto.md` | Esta carpeta (propio de Involve) | Edítalo aquí |
+| `extraer-modulo.py` | `specs/scripts/extraer-modulo.py` | Vuelve a copiarlo. Con él, el redactor saca un módulo del paquete completo que sube negocio |
 | `proveedores-involve.md` | `proyectos/involve/proveedores.md` | Vuelve a copiarlo cuando Eliu confirme proveedores |
 | `fuente-*.md` y `fuente-version.md` | La carpeta de Drive «04-conocimiento» convertida en fichas: `fuente-de-verdad/involve/consultable/` | Cuando Luis Fernando actualice Drive: copia los `00*.md` a `fuente-de-verdad/involve/`, corre `python fuente-de-verdad/scripts/fichas.py fuente-de-verdad/involve fuente-de-verdad/involve/consultable --provisional fuente-de-verdad/involve/provisional-1.5.0` (sin `--provisional` cuando Drive ya traiga las respuestas) y luego `python fuente-de-verdad/scripts/para-proyecto.py fuente-de-verdad/involve/consultable proyectos/involve/proyecto-claude/subir`. En el Proyecto, borra los `fuente-*` viejos y sube los nuevos |
 
