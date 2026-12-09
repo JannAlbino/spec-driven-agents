@@ -3,7 +3,7 @@
 Convierte la Base de Conocimiento del producto (carpeta de Drive «04-conocimiento») en fichas por ID, para que el redactor y el revisor la consulten por partes y no la relean completa.
 
 1. Copia los `00*.md` de Drive a `involve/` (sin cambiarles nada).
-2. `python scripts/fichas.py involve involve/consultable` (se regenera completo; no se edita a mano).
+2. `python scripts/fichas.py involve involve/consultable --provisional involve/provisional-1.5.0` (se regenera completo; no se edita a mano). Quita `--provisional` cuando Drive ya traiga esas respuestas.
 3. Consulta:
    - `python scripts/consultar.py involve/consultable id Q-040 PM-05`: las fichas, cada una con la resolución que la corrige.
    - `python scripts/consultar.py involve/consultable buscar "crédito de vacante"`: los IDs por término.

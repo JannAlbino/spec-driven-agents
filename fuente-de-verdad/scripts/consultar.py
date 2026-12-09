@@ -9,7 +9,7 @@
 """
 import re, os, sys, json, unicodedata
 
-IDRE = re.compile(r'\b(?:Q|EQ|D|DP|PM|ROL|KB)-[0-9A-Za-z]+\b')
+IDRE = re.compile(r'\bD-PO-\d+\b|\b(?:Q|EQ|D|DP|PM|ROL|KB|PC)-[0-9A-Za-z]+\b')
 
 def norm(t):
     t = unicodedata.normalize('NFD', t.lower())
@@ -69,8 +69,9 @@ def contexto(F, spec, modulo, maximo):
     for c in citados:
         if c in F.ix:
             e = F.ix[c]
-            trazas.append((c, 'Pendiente del dueño' if e['estado'] == 'Pendiente' else 'Existe', e['archivo'], ', '.join(e['corregida_por'])))
-        elif c.split('-')[0] in ('Q', 'EQ', 'D', 'PM', 'ROL', 'KB'):
+            est = 'Pendiente del dueño' if e['estado'] == 'Pendiente' else ('Existe · provisional' if 'provisional' in e['estado'] else 'Existe')
+            trazas.append((c, est, e['archivo'], ', '.join(e['corregida_por'])))
+        elif c.split('-')[0] in ('Q', 'EQ', 'D', 'PM', 'ROL', 'KB', 'PC'):
             trazas.append((c, 'No está en la fuente', '—', ''))
     # Términos de la fuente que la spec nombra (glosario y preguntas frecuentes), solo de 6+ letras para evitar ruido
     nt = norm(t)

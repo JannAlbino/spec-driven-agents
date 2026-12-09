@@ -1,13 +1,17 @@
 """Convierte la Base de Conocimiento de un producto en fichas consultables por ID.
 
-Uso: python fichas.py <carpeta-fuente> <carpeta-salida>
+Uso: python fichas.py <carpeta-fuente> <carpeta-salida> [--provisional <carpeta>]
+--provisional: respuestas del dueño y decisiones del PO que todavía no están en la fuente oficial
+(00-R de un paquete, tablas de respuestas, decisiones D-PO). Solo agrega IDs que la fuente no tiene,
+y cada ficha queda marcada «provisional».
 Determinista, sin IA: no reescribe ningún texto, solo lo parte, lo etiqueta y lo indexa.
 """
 import re, os, sys, json, hashlib, collections, datetime
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+PROV = sys.argv[sys.argv.index('--provisional') + 1] if '--provisional' in sys.argv else None
 MAX = 60000
-IDRE = re.compile(r'\b(?:Q|EQ|D|DP|PM|ROL|RN|KB|DC|DA)-[0-9A-Za-z]+\b')
+IDRE = re.compile(r'\bD-PO-\d+\b|\b(?:Q|EQ|D|DP|PM|ROL|RN|KB|DC|DA|PC)-[0-9A-Za-z]+\b')
 MOD_RE = [('connect', r'connect'), ('metria', r'metr[ií]a'), ('rh', r'\brh\b'), ('start', r'\bstart\b'), ('academy', r'academy')]
 RES_MOD = {'1': 'transversal', '2': 'transversal', '3': 'connect', '4': 'rh', '5': 'metria', '6': 'start', '7': 'academy', '8': 'asistente-y-cuenta', '9': 'interno'}
 PRIO = {'resolucion': 1, 'maestro': 2, 'ficha-producto': 3, 'ficha-negocio': 4}
@@ -120,6 +124,55 @@ for n in archivos:
     if n.startswith('00a-'): anexo(n, 'ficha-producto')
     if n.startswith('00b-'): anexo(n, 'ficha-negocio')
 
+# ---------- 4. Fuente provisional (respuestas del dueño fuera de Drive)
+FLUJO = {'general': 'transversal', 'connect': 'connect', 'rh': 'rh', 'metría': 'metria', 'metria': 'metria', 'start': 'start',
+         'academy': 'academy', 'agente y cuenta': 'asistente-y-cuenta', 'interno': 'interno'}
+def modulo_por_texto(t):
+    for nom, rx in MOD_RE:
+        if re.search(rx, t, re.I): return nom
+    if re.search(r'agente|cuenta|involve®|conversaci', t, re.I): return 'asistente-y-cuenta'
+    return 'transversal'
+def provisional(carpeta):
+    ya = {f['id'] for f in fichas}
+    flujo = {}
+    for n in sorted(os.listdir(carpeta)):
+        t = open(os.path.join(carpeta, n), encoding='utf-8').read()
+        for row in re.findall(r'(?m)^\| ((?:Q|EQ|D|PC)-\d+) \| ([^|]+) \|', t):
+            flujo[row[0]] = FLUJO.get(row[1].strip().lower(), 'transversal')
+    def agrega(fid, tema, mod, peso, nombre, t, pos, cuerpo):
+        fichas.append(dict(id=fid, tipo='resolucion', titulo=tema, modulo=mod, tema=tema, estado='Firme · provisional (no está en Drive)',
+                           peso=peso, prioridad=PRIO['resolucion'], origen=f'provisional/{nombre}', linea=linea(t, pos), texto=cuerpo))
+        ya.add(fid)
+    for n in sorted(os.listdir(carpeta)):
+        if not n.endswith('.md') or n == 'LEEME.md': continue
+        t = open(os.path.join(carpeta, n), encoding='utf-8').read()
+        # Resoluciones con encabezado «### Q-192 · tema · peso»
+        hs = list(re.finditer(r'(?m)^#{3,4} ((?:Q|EQ|D|PC)-\d+) · (.*?)(?: · (.*))?$', t))
+        for i, m in enumerate(hs):
+            if m.group(1) in ya: continue
+            fin = hs[i + 1].start() if i + 1 < len(hs) else len(t)
+            sig = re.search(r'(?m)^##? ', t[m.end():fin])
+            if sig: fin = m.end() + sig.start()
+            tema = m.group(2).strip()
+            agrega(m.group(1), tema, flujo.get(m.group(1)) or modulo_por_texto(tema), (m.group(3) or '').strip(), n, t, m.start(), t[m.start():fin].strip())
+        # Filas de respuestas que no tienen encabezado propio (PC-xxx)
+        for m in re.finditer(r'(?m)^\| ((?:Q|EQ|D|PC)-\d+) \| ([^|]+) \|(.*)\|$', t):
+            if m.group(1) in ya: continue
+            celdas = [c.strip() for c in m.group(3).split('|')]
+            cuerpo = f"### {m.group(1)} · {m.group(2).strip()}\n- **Opción:** {celdas[0] if celdas else ''}\n- **Decisión:** {celdas[1] if len(celdas) > 1 else ''}" + \
+                     (f"\n- **Literal:** {celdas[2]}" if len(celdas) > 2 and celdas[2] else '') + (f"\n- **Qué cambia:** {celdas[3]}" if len(celdas) > 3 else '')
+            agrega(m.group(1), 'Respuestas ronda 1.3.0 · ' + m.group(2).strip(), FLUJO.get(m.group(2).strip().lower(), 'transversal'), '', n, t, m.start(), cuerpo)
+        # Decisiones del PO
+        dpo = list(re.finditer(r'(?m)^### (D-PO-\d+) · (.*)$', t))
+        for i, m in enumerate(dpo):
+            fin = dpo[i + 1].start() if i + 1 < len(dpo) else len(t)
+            agrega(m.group(1), 'Decisiones del PO · ' + m.group(2).strip(), modulo_por_texto(m.group(2) + t[m.end():fin][:400]), '', n, t, m.start(), t[m.start():fin].strip())
+        m = re.match(r'# (.*\((D-PO-\d+)\).*)$', t, re.M)
+        if m and m.group(2) not in ya:
+            agrega(m.group(2), 'Decisiones del PO · ' + m.group(1), modulo_por_texto(m.group(1)), '', n, t, 0, '### ' + m.group(2) + ' · ' + m.group(1) + '\n' + t.split('\n', 1)[1])
+if PROV:
+    provisional(PROV)
+
 # ---------- citas (aristas del grafo) y quién cita a quién
 ids = {f['id'] for f in fichas}
 for f in fichas:
@@ -206,17 +259,24 @@ for n in archivos:
     if n.endswith('.md') and n.startswith('00'):
         b = open(os.path.join(SRC, n), 'rb').read()
         ver.append(f'| `{n}` | {len(b)} | `{hashlib.sha256(b).hexdigest()[:16]}…` |')
+if PROV:
+    ver += ['', f'Fuente provisional (`{PROV}`): respuestas del dueño que no están en la fuente oficial.', '', '| Archivo | Bytes | sha256 |', '| --- | --- | --- |']
+    for n in sorted(os.listdir(PROV)):
+        if n.endswith('.md') and n != 'LEEME.md':
+            b = open(os.path.join(PROV, n), 'rb').read()
+            ver.append(f'| `{n}` | {len(b)} | `{hashlib.sha256(b).hexdigest()[:16]}…` |')
 open(os.path.join(OUT, '_version.md'), 'w', encoding='utf-8').write('\n'.join(ver) + '\n')
 
 cnt = collections.Counter((carpeta(f), f['tipo']) for f in fichas if f['tipo'] != 'maestro-fila')
 pend = sorted(f['id'] for f in fichas if f['estado'] == 'Pendiente')
+prov = sum(1 for f in fichas if 'provisional' in f['estado'])
 corr = sum(1 for v in indice.values() if v['corregida_por'])
 L = ['# Fuente de verdad consultable\n',
      'Cada hecho es una ficha con su ID, su origen (archivo y línea) y su prioridad. Se consulta por ID o por término con `scripts/consultar.py`; nadie lee la fuente completa.\n',
      '| Carpeta | Resoluciones | Maestro | Fichas producto | Fichas negocio |', '| --- | --- | --- | --- | --- |']
 for c in sorted({k[0] for k in cnt}):
     L.append(f"| `{c}/` | {cnt[(c,'resolucion')]} | {cnt[(c,'maestro')]} | {cnt[(c,'ficha-producto')]} | {cnt[(c,'ficha-negocio')]} |")
-L += ['', f'IDs en el índice: {len(indice)} · términos en `alias.json`: {len(alias)} · fichas con «corregida por» una resolución: {corr}', '',
+L += ['', f'IDs en el índice: {len(indice)} · términos en `alias.json`: {len(alias)} · fichas con «corregida por» una resolución: {corr} · **provisionales (no están en Drive): {prov}**', '',
       f'Pendientes del dueño: {", ".join(pend)}', '', '## Archivos', '', '| Archivo | Fichas | Caracteres |', '| --- | --- | --- |']
 L += [f'| `{r}` | {n} | {c:,} |' for r, n, c in archivos_out]
 open(os.path.join(OUT, '_indice.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
