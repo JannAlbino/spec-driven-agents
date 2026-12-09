@@ -3,12 +3,14 @@
 
 Uso:
   python validar.py spec-<proyecto>-v<n>.md            -> revisa el markdown
+  python validar.py spec-<proyecto>/                    -> spec partida (GUIA-FORMATO.md): _indice + todos los .md
+  python validar.py spec-<producto>/ --modulo vacantes  -> producto con módulos: _indice + transversal/ + modulos/vacantes/
   python validar.py spec.json --schema spec.schema.json -> valida JSON contra el schema
 
 Imprime hallazgos H-V-NN con el formato común y termina con código 1 si hay
 Bloqueantes. No usa IA: solo estructura, IDs y reglas de llenado.
 """
-import re, sys, json
+import os, re, sys, json
 
 CASOS = ["Sin registros", "Información incompleta o inválida", "Ya lo atendió otra persona",
          "Sin permiso", "Fuera de límites", "Doble envío o reintento", "Lo de otra persona o empresa",
@@ -38,14 +40,57 @@ def rows(block):
             out.append(cells)
     return out
 
+def sections(text, start, stop_level="## "):
+    """Todas las apariciones de una sección (en una spec partida puede estar en transversal y en el módulo)."""
+    out, i = [], text.find(start)
+    while i >= 0:
+        j = text.find("\n" + stop_level, i + len(start))
+        out.append(text[i: j if j > 0 else len(text)])
+        i = text.find(start, i + len(start))
+    return "\n".join(out)
+
 def section(text, start, stop_level="## "):
     i = text.find(start)
     if i < 0: return ""
     j = text.find("\n" + stop_level, i + len(start))
     return text[i: j if j > 0 else len(text)]
 
-def validar_md(path):
-    t = open(path, encoding="utf-8").read()
+def leer_spec(path, modulo=None):
+    """Texto de la spec. Si es carpeta (spec partida), une _indice.md primero y luego los .md en orden de ruta."""
+    if not os.path.isdir(path):
+        return open(path, encoding="utf-8").read()
+    raiz = os.path.abspath(path)
+    carpetas = [raiz]
+    if modulo:
+        carpetas = [os.path.join(raiz, "transversal"), os.path.join(raiz, "modulos", modulo)]
+        if not os.path.isdir(carpetas[1]):
+            sys.exit(f"No existe el módulo «{modulo}» en {path}/modulos/.")
+    elif os.path.isdir(os.path.join(raiz, "modulos")):
+        mods = sorted(os.listdir(os.path.join(raiz, "modulos")))
+        sys.exit("La spec tiene varios módulos: valida uno a la vez con --modulo <nombre>. Módulos: " + ", ".join(mods))
+    partes = []
+    ind = os.path.join(raiz, "_indice.md")
+    if os.path.exists(ind):
+        partes.append(open(ind, encoding="utf-8").read())
+    encontrados = []
+    for n, c in enumerate(carpetas):
+        if not os.path.isdir(c):
+            continue
+        for d, subs, fs in os.walk(c):
+            if not modulo and os.path.abspath(d) == raiz:
+                subs[:] = [x for x in subs if x != "modulos"]
+            for f in fs:
+                if f.endswith(".md") and f not in ("_indice.md", "_version.md", "README.md", "LEEME.md"):
+                    rel = os.path.relpath(os.path.join(d, f), c).replace(os.sep, "/")
+                    num = rel.split("/")[0][:2]
+                    # Orden de la plantilla: el número del archivo o carpeta manda sobre la carpeta (transversal o módulo)
+                    encontrados.append(((num if num.isdigit() else "89"), n, rel, os.path.join(d, f)))
+    for *_, ruta in sorted(encontrados):
+        partes.append(open(ruta, encoding="utf-8").read())
+    return "\n\n".join(partes)
+
+def validar_md(path, modulo=None):
+    t = leer_spec(path, modulo)
     # YAML
     m = re.match(r"^---\n(.*?)\n---", t, re.S)
     if not m:
@@ -86,9 +131,9 @@ def validar_md(path):
                   "¿Quién lo define y para qué fecha?")
 
     # Definiciones de IDs
-    actores = {r[0] for r in rows(section(t, "## 3. Actores")) if re.match(r"A\d+", r[0])}
+    actores = {r[0] for r in rows(sections(t, "## 3. Actores")) if re.match(r"A\d+", r[0])}
     entidades = dict(re.findall(r"^### (E\d+)\s*[–-]\s*(.+)$", t, re.M))
-    reglas_rows = [r for r in rows(section(t, "## 5. Reglas de negocio")) if re.match(r"R\d+", r[0])]
+    reglas_rows = [r for r in rows(sections(t, "## 5. Reglas de negocio")) if re.match(r"RC?\d+", r[0])]
     reglas = {r[0] for r in reglas_rows}
     flujos = dict(re.findall(r"^### (F\d+)\s*[–-]\s*(.+)$", t, re.M))
     otros = set(re.findall(r"\b((?:REF|S|P|D)\d+)\s*\|", t))
@@ -195,7 +240,7 @@ def main():
     if a[0].endswith(".json"):
         validar_json(a[0], a[a.index("--schema") + 1] if "--schema" in a else "spec.schema.json")
     else:
-        validar_md(a[0])
+        validar_md(a[0], a[a.index("--modulo") + 1] if "--modulo" in a else None)
     sev = {"Bloqueante": 0, "Importante": 0, "Menor": 0}
     for h in hall: sev[h["severidad"]] += 1
     print(f"# Validación sin IA · {a[0]}\n")

@@ -40,14 +40,18 @@
     "flujo": "\\bF[0-9]{2}\\b(?!-CA)",
     "criterio": "\\bF[0-9]{2}-CA[0-9]+\\b",
     "decision": "\\bD[0-9]{2}\\b",
-    "pregunta_abierta": "\\bP[0-9]{2}\\b"
+    "pregunta_abierta": "\\bP[0-9]{2}\\b",
+    "regla_comun": "\\bRC[0-9]{2}\\b"
   },
   "manifiesto": {
     "umbral_caracteres": 60000,
     "lector_desde_caracteres": 250000,
     "clave_de_archivo": "^(.+)\\.md$",
     "excluir": [
-      "_indice.md"
+      "_indice.md",
+      "_version.md",
+      "README.md",
+      "LEEME.md"
     ],
     "por_omision": [
       "front",

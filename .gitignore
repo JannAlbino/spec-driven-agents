@@ -18,3 +18,6 @@ __pycache__/
 
 # Archivos para subir a cada Proyecto de Claude (llevan la fuente de verdad)
 proyectos/*/proyecto-claude/subir/
+
+# Specs de cada producto (datos internos)
+specs/

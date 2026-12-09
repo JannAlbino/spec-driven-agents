@@ -4,7 +4,8 @@ Formato general para proyectos nuevos: el que produce el redactor (`spec-canonic
 
 En este formato:
 - La estructura se valida sin IA con `revisor-specs/validar.py` (markdown) o contra `spec-canonica/spec.schema.json` (JSON).
-- Una spec suele caber en una sola unidad de lectura. Si crece, se parte por flujo (`### F0X`).
+- Una spec suele caber en una sola unidad de lectura. Si crece, se parte en archivos según `spec-canonica/GUIA-FORMATO.md` §4: el número del archivo es el número de la sección (`04-informacion.md` = «4. Información que se maneja»), un archivo por flujo en `06-flujos/`, y en productos con módulos, `transversal/` (actores, glosario, reglas comunes `RC0X`) y `modulos/<modulo>/`. Dentro de un módulo los IDs son locales; de otro módulo se citan como `vacantes·E01`.
+- `validar.py` acepta la carpeta (`--modulo <m>` si hay módulos) y `manifiesto.py` la recorre completa: cada archivo es una unidad (`modulos/vacantes/04-informacion`).
 - Los especialistas ubican cada cosa con la tabla de abajo y citan el ID (`F02`, `E01`, `R03`, `F02-CA1`) más el título.
 
 ## Clave del schema ↔ título en la spec markdown

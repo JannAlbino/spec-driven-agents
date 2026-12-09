@@ -32,23 +32,55 @@ Lo que comparten varios flujos va **una sola vez**, en su catálogo, y los flujo
 - El ID va al inicio del encabezado (`### F02 – Aprobar solicitud`) o en la primera columna de la tabla. Así el índice lo encuentra solo y cualquiera llega a él con una búsqueda.
 - Un ID no se reutiliza ni se renumera entre versiones.
 
-## 4. Tamaño: que cada archivo se lea completo
-- Una spec pequeña (hasta unos 60 mil caracteres, unos 5 flujos) va en **un solo archivo** con la plantilla.
-- Si crece, se parte:
-  ```
-  spec-<proyecto>/
-    _indice.md                 ID → archivo, versión y qué cambió
-    00-producto.md             producto, alcance, cortes, calidad, dinero
-    01-glosario.md
-    02-actores-y-permisos.md
-    03-informacion.md          E0X con campos, estados y cambios de estado
-    04-reglas.md
-    05-integraciones.md
-    flujos/F01-<nombre>.md     un archivo por flujo
-    90-decisiones.md
-    91-preguntas-abiertas.md
-  ```
+## 4. Tamaño y estructura de carpetas
+Hay tres tamaños. En los tres, el **número del archivo es el número de la sección de la plantilla**, y cada archivo empieza con el mismo título de sección (`## 4. Información que se maneja`). Así se sabe qué hay en cada archivo sin abrirlo, y el revisor la lee igual que una spec de un solo archivo.
+
+**a) Spec chica** (hasta unos 60 mil caracteres o unos 5 flujos): un solo archivo, `spec-<proyecto>-v<n>.md`, con la plantilla.
+
+**b) Spec de un módulo que no cabe en un archivo**: la misma plantilla partida en archivos.
+```
+spec-<proyecto>/
+  _indice.md                  encabezado YAML de la spec + tabla: archivo, qué tiene, versión y qué cambió
+  01-producto.md              ## 1. Producto
+  02-glosario.md              ## 2. Glosario
+  03-actores.md               ## 3. Actores
+  04-informacion.md           ## 4. Información que se maneja (E0X)
+  05-reglas.md                ## 5. Reglas de negocio (R0X)
+  06-flujos/F01-<nombre>.md   ## 6. Flujos › ### F01 – <nombre>  (un archivo por flujo)
+  07-calidad.md               ## 7. Calidad
+  08-referencias.md           ## 8. Referencias (REF0X, incluido el catálogo de proveedores)
+  90-supuestos.md             ## Supuestos
+  91-preguntas-abiertas.md    ## Preguntas abiertas
+  92-decisiones.md            ## Decisiones
+  99-checklist.md             ## Checklist
+```
+
+**c) Producto con varios módulos** (por ejemplo, la fuente de verdad de un prototipo completo): lo que comparten todos va una sola vez en `transversal/`, y cada módulo tiene su carpeta con lo suyo.
+```
+spec-<producto>/
+  _indice.md                  YAML + tabla de módulos: estado, versión, fecha y qué cambió
+  transversal/
+    01-producto.md            producto, alcance general y dinero
+    02-glosario.md            un glosario para todo el producto
+    03-actores.md             A0X y la matriz única de permisos
+    05-reglas.md              reglas comunes (RC0X)
+    07-calidad.md
+  modulos/<modulo>/
+    01-producto.md            alcance del módulo: qué incluye y qué no
+    04-informacion.md         E0X del módulo
+    05-reglas.md              R0X del módulo
+    06-flujos/F01-<nombre>.md
+    08-referencias.md
+    90-supuestos.md · 91-preguntas-abiertas.md · 92-decisiones.md · 99-checklist.md
+```
+
+Reglas de IDs con módulos:
+- Los actores (`A0X`) y el glosario solo existen en `transversal/`; los módulos los citan y no los redefinen.
+- Las reglas comunes usan `RC0X` para no chocar con las `R0X` de cada módulo.
+- Dentro de un módulo, los IDs son locales (`E01`, `R01`, `F01`, `P01`, `D01`). Para citar algo de otro módulo, antepón el módulo: `vacantes·E01`.
 - Ningún archivo pasa de unos 60 mil caracteres. Si un flujo no cabe, son dos flujos.
+
+Validación sin IA: `validar.py spec-<proyecto>/` para el caso b y `validar.py spec-<producto>/ --modulo <modulo>` para el caso c (une `transversal/` con el módulo).
 
 ## 5. Tablas para lo que se compara, prosa solo para explicar
 - Datos, permisos, estados, reglas, casos especiales y criterios van en tablas cortas.

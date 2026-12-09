@@ -99,8 +99,11 @@ def main():
     lector_desde = int(cfg.get("lector_desde_caracteres", umbral))
 
     if os.path.isdir(a.spec):
-        archivos = sorted(os.path.join(a.spec, f) for f in os.listdir(a.spec)
-                          if f.endswith(".md") and not any(fnmatch.fnmatch(f, e) for e in excluir))
+        archivos = []
+        for d, subs, fs in os.walk(a.spec):  # recursivo: spec partida con transversal/ y modulos/<m>/
+            subs.sort()
+            archivos += [os.path.join(d, f) for f in sorted(fs)
+                         if f.endswith(".md") and not any(fnmatch.fnmatch(f, e) for e in excluir)]
     else:
         archivos = [a.spec]
     if not archivos:
@@ -123,7 +126,9 @@ def main():
         partes = partir(lineas, umbral) if total > umbral else [(0, len(lineas))]
         for n, (ini, fin) in enumerate(partes, 1):
             chars = sum(len(x) + 1 for x in lineas[ini:fin])
-            uid = clave if len(partes) == 1 else f"{clave}#{n:02d}"
+            sub = os.path.relpath(os.path.dirname(ruta), a.spec).replace(os.sep, "/") if os.path.isdir(a.spec) else "."
+            base_uid = clave if sub in (".", "") else f"{sub}/{clave}"
+            uid = base_uid if len(partes) == 1 else f"{base_uid}#{n:02d}"
             asig = list(agentes)
             if total >= lector_desde and "lector" not in asig:
                 asig.append("lector")

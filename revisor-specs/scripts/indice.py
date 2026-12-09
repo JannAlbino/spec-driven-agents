@@ -23,7 +23,7 @@ def cargar(p):
 
 def archivos_de(ruta):
     if os.path.isdir(ruta):
-        return sorted(os.path.join(ruta, f) for f in os.listdir(ruta) if f.endswith(".md"))
+        return sorted(os.path.join(d, f) for d, _, fs in os.walk(ruta) for f in fs if f.endswith(".md"))
     return [ruta] if os.path.exists(ruta) else []
 
 def main():

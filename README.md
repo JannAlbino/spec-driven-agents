@@ -56,8 +56,10 @@ La spec se **firma** solo con 0 Bloqueantes y 0 Importantes con destino `po` o `
 **Revisar** (Claude Code, abierto en esta carpeta, sesión con Opus y esfuerzo alto):
 > Revisa la spec de `<ruta>` del producto `<producto>` con el revisor de specs. Expediente: `<ruta>`.
 
-**Redactar** (Proyecto de Claude con los archivos de `spec-canonica/`, o Claude Code con Sonnet):
+**Redactar** (Proyecto de Claude del producto, armado con `proyectos/<producto>/proyecto-claude/`; acepta un .zip de artefactos):
 > Redacta la spec de `<iniciativa>` con estos insumos.
+
+La spec sale en un archivo o, si es grande o tiene módulos, en una carpeta con la estructura de `spec-canonica/GUIA-FORMATO.md` §4. Se guarda en `specs/<producto>/<iniciativa>-v<n>/` y de ahí pasa al revisor.
 
 **Dar de alta un producto nuevo:** `proyectos/_plantilla/LEEME.md`.
 
